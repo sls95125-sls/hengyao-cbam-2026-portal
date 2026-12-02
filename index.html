@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>恒耀集團 CBAM 2026 合規計算與稽核佐證工作台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --sidebar: #ffffff;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #1e3a5f;
+      --primary-foreground: #ffffff;
+      --success: #0f766e;
+      --warning: #b45309;
+      --error: #b91c1c;
+      --chart-1: #1d4ed8;
+      --chart-2: #0f766e;
+      --chart-3: #d97706;
+      --chart-4: #475569;
+      --chart-5: #0369a1;
+    }
+    html.dark {
+      --background: #0b1120;
+      --content: #162032;
+      --card: #111827;
+      --sidebar: #111827;
+      --border: #334155;
+      --card-border: #1e293b;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #38bdf8;
+      --primary-foreground: #0b1120;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #38bdf8;
+      --chart-2: #34d399;
+      --chart-3: #fbbf24;
+      --chart-4: #94a3b8;
+      --chart-5: #60a5fa;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .tab-scroll::-webkit-scrollbar { height: 4px; }
+    .tab-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #111 !important; }
+      .print-block { display: block !important; page-break-inside: avoid; }
+    }
+    input[type="number"], input[type="text"], select, textarea {
+      background-color: var(--background);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: -1px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <div id="app" class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5"></div>
+
+  <script>
+    // =========================================================================
+    // 1. AUTHENTIC REGULATORY REFERENCE TABLES (EU 2026/1740 & 2025/2620)
+    // =========================================================================
+    const EU_POLICY_YEAR = {
+      2026: { cbamFactor: 0.975, markup: 0.10, cscf: 1.000, label: "2026 正式啟動年" },
+      2027: { cbamFactor: 0.950, markup: 0.20, cscf: 1.000, label: "2027 第二年" },
+      2028: { cbamFactor: 0.900, markup: 0.30, cscf: 1.000, label: "2028 第三年" }
+    };
+
+    const EU_BENCHMARKS = {
+      processFastener: 0.038,   // EU 2025/2620 Annex Point 5 - Column A
+      precursorBFBOF: 1.364,    // EU 2025/2620 Annex Point 5 - Route C (BF-BOF)
+      precursorEAF: 0.425,      // Reference EAF route benchmark
+      defaultComposite: 1.364   // Column B fallback composite benchmark
+    };
+
+    // Official EU Implementing Regulation (EU) 2026/1740 Default Values (excl. mark-up)
+    const EU_DEFAULT_VALUES = {
+      TW: {
+        "73181499": { dv: 2.707, desc: "Self-tapping screws (Carbon/Alloy steel)", route: "(C)" },
+        "73181542": { dv: 2.707, desc: "Screws and bolts, other than stainless (≤6mm)", route: "(C)" },
+        "73181548": { dv: 2.707, desc: "Screws and bolts, other than stainless (>6mm)", route: "(C)" },
+        "73181588": { dv: 2.707, desc: "Hexagon bolts & screws, other than stainless", route: "(C)" },
+        "73181595": { dv: 2.707, desc: "Other screws and bolts with heads, steel", route: "(C)" },
+        "73181660": { dv: 2.707, desc: "Self-locking nuts, steel", route: "(C)" },
+        "73181690": { dv: 2.707, desc: "Nuts of iron or steel (standard series)", route: "(C)" },
+        "73181692": { dv: 2.707, desc: "Nuts of iron or steel, internal diameter ≤12mm", route: "(C)" },
+        "73181699": { dv: 2.707, desc: "Other nuts of iron or steel", route: "(C)" },
+        "73269098": { dv: 2.333, desc: "Other articles of iron or steel", route: "(C)" },
+        "76161000": { dv: 1.150, desc: "Nails, tacks, bolts, nuts, screws of aluminium", route: "(L)" },
+        "72139110": { dv: 2.298, desc: "Hot-rolled wire rod precursor (CN 7213)", route: "(C)" }
+      },
+      CN: {
+        "73181499": { dv: 2.738, desc: "Self-tapping screws (China DV)", route: "(C)" },
+        "73181588": { dv: 6.375, desc: "Hexagon bolts & screws (China DV)", route: "(C)" },
+        "73181595": { dv: 6.375, desc: "Other screws and bolts (China DV)", route: "(C)" },
+        "73181692": { dv: 5.045, desc: "Steel nuts ≤12mm (China DV)", route: "(C)" },
+        "73181699": { dv: 5.045, desc: "Other steel nuts (China DV)", route: "(C)" }
+      },
+      VN: {
+        "73181499": { dv: 2.350, desc: "Self-tapping screws (Vietnam DV)", route: "(C)" },
+        "73181588": { dv: 2.750, desc: "Hexagon bolts & screws (Vietnam DV)", route: "(C)" },
+        "73181595": { dv: 2.750, desc: "Other screws and bolts (Vietnam DV)", route: "(C)" },
+        "73181692": { dv: 2.960, desc: "Steel nuts ≤12mm (Vietnam DV)", route: "(C)" },
+        "73181699": { dv: 2.960, desc: "Other steel nuts (Vietnam DV)", route: "(C)" }
+      }
+    };
+
+    const ANNEX_II_A5_ITEMS = [
+      { id: 1, topic: "監測計畫日期與版本編號 (Date & version number)", app: "Yes", ref: "MMD Ch.1.2 / MP_A" },
+      { id: 2, topic: "設施與生產地點描述 (Installation & locations)", app: "Yes", ref: "MMD Ch.1.1, 1.5 / MP_A" },
+      { id: 3, topic: "依 CN Code 與功能單位列出納管貨品", app: "Yes", ref: "MMD Ch.1.2, 1.3 / MP_B" },
+      { id: 4, topic: "CBAM 生產製程與路徑定義", app: "Yes", ref: "MMD Ch.2.1 / MP_C" },
+      { id: 5, topic: "非 CBAM 貨品與其產量分攤說明", app: "If applicable", ref: "MP_G (排除非製程消耗)" },
+      { id: 6, topic: "適用標竿值與製程路徑資訊 (BF-BOF / EAF)", app: "Yes", ref: "EU 2025/2620 Col A (0.038+1.364*m_i)" },
+      { id: 7, topic: "監測方法與核算方法論", app: "Yes", ref: "MMD Ch.3 / MP_H" },
+      { id: 8, topic: "計算參數與抽樣計畫 (密度/熱值/合金%)", app: "Yes", ref: "MMD Ch.5.1 / MP_E" },
+      { id: 9, topic: "排放源與源流清冊 (Source streams)", app: "Yes", ref: "MP_D (燃氣/電力/柴油/冷媒)" },
+      { id: 10, topic: "排放計算公式與參數來源", app: "Yes", ref: "MMD Ch.3.1 / MP_E" },
+      { id: 11, topic: "連續量測法說明 (CEMS，若適用)", app: "N/A", ref: "採計算為基礎 (Calculation-based)" },
+      { id: 12, topic: "PFC 監測規定 (鋁冶煉專用)", app: "N/A", ref: "扣件業不適用" },
+      { id: 13, topic: "系統邊界與製程流程圖 (System boundaries)", app: "Yes", ref: "MMD Ch.2.1 / MP_C" },
+      { id: 14, topic: "前驅物投入與供應商查證資訊", app: "Yes - Critical", ref: "MMD Ch.3.1-3.4 / MP_F" },
+      { id: 15, topic: "零排放係數燃料 (生質燃料，若適用)", app: "N/A", ref: "無使用生質燃料" },
+      { id: 16, topic: "可量測熱能流向 (Measurable heat)", app: "If applicable", ref: "Comm Template D_Processes (0 TJ)" },
+      { id: 17, topic: "廠內自發電力或外售電力資訊", app: "If applicable", ref: "Comm Template D_Processes (0 MWh)" }
+    ];
+
+    // =========================================================================
+    // 2. INITIAL GROUP TEMPLATES (2025 AUTHENTIC DATA FOR BOLTUN & QST + SUBS)
+    // =========================================================================
+    const INITIAL_COMPANIES = [
+      {
+        id: "boltun-2025-mmd",
+        groupTag: "母公司/關聯法人",
+        nameZh: "恒耀工業股份有限公司",
+        nameEn: "Boltun Corporation",
+        templateLabel: "2025 範本（MMD 擴大邊界實測基準）",
+        year: 2025,
+        country: "TW",
+        unlocode: "TW TNN",
+        naceCode: "25.94 (Manufacture of fasteners)",
+        operatorName: "吳榮彬 (Wu, Jung-Pin)",
+        contactPerson: "莊博程 / Mickey Chen",
+        contactEmail: "mickey@boltun.com.tw",
+        contactPhone: "+886 6 2794013 ext.15263",
+        addressZh: "臺南市仁德區新田里新田二街 1 號（含 15 處電表擴大邊界）",
+        addressEn: "No. 1, Hsin-Tien 2nd St., Jen-Der Dist., Tainan 71752, TW",
+        lat: "22.95768",
+        lon: "120.26388",
+        regIds: "99659654（仁德廠）、99659649（勝利廠）、99659650（台南廠）",
+        mpRef: "BOLTUN-MP-2025-V1.0",
+        mmdRef: "MP-7318-2025-V1.0 (MMD V1.0)",
+        verifier: "TÜV Rheinland ISO 14064-1 Reasonable Assurance Report No. 48303209 001",
+        reportingStart: "2025-01-01",
+        reportingEnd: "2025-12-31",
+        exportEuTonnes: 10913,
+        totalOutputTonnes: 32826,
+        massBalanceNote: "生管系統 19N 成品總產量 32,826 t（盤查報告口徑 32,882 t；W89 包裝設備總重 35,020.55 t）；前驅物 M8C 投入 38,305 t。",
+        directEmissionsTotal: 66.1357,
+        electricityMWh: 36646.474,
+        gridEF: 0.474,
+        gridEFSource: "經濟部能源署 / 環境部 2025 國家電力排碳係數 (0.474 tCO2e/MWh)",
+        dataQuality: "Mostly measurements & national standard factors for emission factors",
+        qaMethod: "Four eyes principle (三段式防錯 + 理級主管雙重覆核)",
+        uncertaintyPct: "± 6.92%",
+        retentionYears: "15 年（最低法定 6 年）",
+        primaryCnCode: "73181595",
+        cnCodes: [
+          { code: "73181588", desc: "Hexagon bolts and screws of iron or steel", category: "Iron or steel products" },
+          { code: "73181595", desc: "Other screws and bolts with heads, carbon/alloy steel", category: "Iron or steel products" },
+          { code: "73181660", desc: "Self-locking nuts of iron or steel", category: "Iron or steel products" },
+          { code: "73181690", desc: "Standard nuts of iron or steel", category: "Iron or steel products" },
+          { code: "73181692", desc: "Nuts of iron or steel, internal diameter ≤ 12 mm", category: "Iron or steel products" },
+          { code: "73181699", desc: "Other nuts of iron or steel", category: "Iron or steel products" }
+        ],
+        precursors: [
+          {
+            id: "csc-7213",
+            name: "中鋼熱軋盤元 / 線材 (CSC Wire Rod)",
+            cnCode: "7213",
+            supplier: "中國鋼鐵 (CSC) 高雄小港廠",
+            country: "TW",
+            route: "BF-BOF (Route C)",
+            consumedTonnes: 38305,
+            seeDirect: 2.005,
+            secElec: 0.333,
+            elecEF: 0.586,
+            seeIndirect: 0.333,
+            verifiedStatus: "2025 用印宣告表 (PCFV 833760 / CB-2025Q1-04-7213)；2026 需補附認可第三方查證報告",
+            isPrecursorBenchmark: true
+          },
+          {
+            id: "haihua-draw",
+            name: "海華鋼鐵 委外球化/酸洗/伸線加工",
+            cnCode: "7217 (前處理)",
+            supplier: "海華鋼鐵 (海二/海三廠)",
+            country: "TW",
+            route: "Cold drawing / Annealing",
+            consumedTonnes: 38305,
+            seeDirect: 0.010,
+            secElec: 0.068,
+            elecEF: 0.474,
+            seeIndirect: 0.032,
+            verifiedStatus: "2025 全年度實測聲明 (2026/01/16)",
+            isPrecursorBenchmark: false
+          }
+        ],
+        sites: [
+          { zone: "1A, 1B, 1C, 6C1", addr: "臺南市仁德區新田二街 1 號", process: "廠內熱處理 (SY8-02/03/06 連續爐)、管理總部", status: "納入邊界" },
+          { zone: "6A, 6B, 6B2, 6B3", addr: "臺南市仁德區新田二街 7 號", process: "除磷 / 酸洗前處理", status: "納入邊界" },
+          { zone: "2A–2C, 3A1–3A4, 5A", addr: "臺南市仁德區新田二街 10 號", process: "台南三廠主製程區", status: "納入邊界" },
+          { zone: "3AA, 3AB, 3AC, 5D", addr: "臺南市仁德區新田二街 26 號", process: "ED 檢測 / 光學分檢 / 製檢", status: "納入邊界" },
+          { zone: "5B1, 5B2, 5C1, 5E1", addr: "臺南市仁德區新田二街 32 號", process: "第五廠成型、攻牙、搓牙 (4,218,400 kWh)", status: "邊界擴大併入" },
+          { zone: "7B, 7C, 7D1–2 (60號)", addr: "臺南市仁德區新田二街 116 巷 25 弄 60 號", process: "分檢與後段作業 (2,823,700 kWh)", status: "邊界擴大併入" },
+          { zone: "7A, 7D3–5, 8A, 8B", addr: "臺南市仁德區新田二街 116 巷 11 號", process: "包裝出貨倉儲 (7B1/7B2)", status: "納入邊界" },
+          { zone: "BB 廠 / 其他廠址", addr: "義林路 168 巷、新田路 227 號、勝利路 227-1 號", process: "車削與輔助產線（合計 15 處台電電表）", status: "納入邊界" }
+        ],
+        processSteps: [
+          { step: "1. 盤元進料與倉儲", mode: "廠內", input: "中鋼 CN 7213 盤元 (38,305 t)", output: "檢驗合格盤元捲", energy: "堆高機柴油 / 倉儲照明", owner: "資材部", evidence: "過磅單、中鋼 PCFV 833760、IQC" },
+          { step: "2. 球化退火、酸洗、伸線", mode: "委外 (海華)", input: "熱軋盤元", output: "抽線線材", energy: "委外燃氣與電力", owner: "資材部/海華", evidence: "海華 2025 CBAM 報告 (0.010 dir / 0.032 ind)" },
+          { step: "3. 冷鍛成型與車削", mode: "廠內 (5B/BB)", input: "抽線線材、成型油 F4", output: "半成品毛胚", energy: "外購電力、成型油 198.89 kg/桶", owner: "製造一部", evidence: "W89 設備產能表、SDS 比重 0.875" },
+          { step: "4. 搓牙 / 攻牙與除磷", mode: "廠內 (5C/5E/6B2)", input: "半成品毛胚", output: "成型螺絲/螺帽", energy: "外購電力、機台專用柴油 35,479 L", owner: "製造二部", evidence: "中油發票簽單 (密度 0.8325)" },
+          { step: "5. 調質熱處理 / 高週波", mode: "廠內 6C1 + 委外恒耀國際", input: "未熱處理扣件", output: "調質強化扣件", energy: "LNG / LPG 連續爐 (66.1357 tCO2e)", owner: "後處理部", evidence: "氣體月度發票、恒耀國際獨立委外工單(不混用)" },
+          { step: "6. 表面處理 (電鍍/磷酸鹽/點膠)", mode: "委外 (瑞賢/台灣耐落)", input: "熱處理扣件", output: "防蝕表面扣件", energy: "瑞賢總加工 3,302 t (1,973.5 MWh)", owner: "委外管理組", evidence: "瑞賢能源與重量加權清冊" },
+          { step: "7. 光學分檢與包裝出貨", mode: "廠內 (3AA/7B1)", input: "合格成品、紙箱棧板", output: "出口歐盟成品 (32,826 t)", energy: "外購電力、包材陸運 30.7 km", owner: "生管/品保部", evidence: "19N 產量表、W89 包裝統計、大福圖資" }
+        ],
+        emissionSources: [
+          { id: "ES-01", equip: "連續式熱處理爐 (SY8-02, 03, 06)", type: "固定燃燒 (Scope 1)", fuel: "LNG / LPG", process: "熱處理 / 除油", meter: "二級氣體流量計 + 月度氣體發票", freq: "每月抄表對帳", valueText: "66.1357 tCO2e (含機台製程燃料)" },
+          { id: "ES-02", equip: "R606H-03/04 搓牙機專用油", type: "製程燃油 (Scope 1)", fuel: "工業柴油 (密度 0.8325)", process: "搓牙潤滑/機台", meter: "中油加油簽單與資材發票", freq: "每月核銷", valueText: "35,479 L（已與公務車拆分）" },
+          { id: "ES-03", equip: "15 處廠區主副變電站電表", type: "外購電力 (Scope 2)", fuel: "台電電網電力", process: "全廠生產與照明", meter: "台電智慧電表 + 15 處繳費憑證", freq: "每月電費帳單", valueText: "36,646.47 MWh (17,370.43 tCO2e)" },
+          { id: "ES-04", equip: "製程焊條 (F-03) 與成型油 (F4)", type: "製程耗材 (Scope 1)", fuel: "焊條含碳 0.08% / 成型油", process: "造機/成型", meter: "ERP 領料單與採購驗收單", freq: "年度盤查彙整", valueText: "焊條 0.28 t；成型油 10 桶" },
+          { id: "ES-05", equip: "冷凍/運輸設備冷媒 (BDJ9883 等)", type: "逸散排放 (Scope 1)", fuel: "R-134a / R-410A / R-417A", process: "物流貨車/廠務空調", meter: "設備銘牌與維護日誌", freq: "填充工單紀錄", valueText: "貨車 BDJ9883 加註 0.55 kg R-134a" },
+          { id: "EX-01", equip: "緊急發電機試車 / 公務汽油車 / 辦公室冷氣", type: "排除項目 (Excluded)", fuel: "柴油 304.44 L / 汽油", process: "非直接生產相關", meter: "盤查報告書一致排除說明檔", freq: "年度審查排除", valueText: "依 CBAM 邊界規定一致排除" }
+        ],
+        auditDiscrepancies: [
+          {
+            title: "疑慮一：全廠 15 處廠址邊界擴大調整（已化解）",
+            severity: "resolved",
+            detail: "原邊界僅計新田二街 1、7、10 號；經覆核 114 年外購電力總表，將實際從事成型、攻牙、搓牙及分檢之 32 號廠區 (4,218,400 kWh) 及 60 號廠區 (2,823,700 kWh) 全數併入邊界。",
+            impact: "廠內本體碳排強度由 0.42526 上修至 0.53118 tCO2e/t，徹底避免漏報罰鍰。",
+            evidenceRef: "《114年外購電力總表》、《工廠設備清冊.xlsx》"
+          },
+          {
+            title: "疑慮二：生管 19N (32,826 t) 與 W89 包裝產量 (35,020.55 t) 口徑核對",
+            severity: "watch",
+            detail: "盤查報告分母採 32,882 t、MMD 採 19N 成品 32,826 t、W89 包裝統計為 35,020.55 t（成型機台產量 38,201.45 t）。需建立機台流轉與下腳料扣除之完整物料平衡勾稽表。",
+            impact: "歐盟查證員將驗證 Mass Balance 誤差須 < 5% 重大性門檻。",
+            evidenceRef: "生管系統《19N》、《M8C》、《資訊部_W89》"
+          },
+          {
+            title: "疑慮三：恒耀工業與恒耀國際跨法人熱處理委外邊界嚴格分離",
+            severity: "resolved",
+            detail: "恒耀國際為恒耀工業之委外熱處理服務商（螺帽委外 119,976 kg），兩家公司屬獨立法人，嚴禁混用彼此溫盤或電表數據。",
+            impact: "維持獨立工單與委外憑證核算，符合歐盟 Installation 單一營運者邊界規則。",
+            evidenceRef: "委外熱處理託工單、獨立發票憑證"
+          }
+        ],
+        readinessChecklist: [
+          { id: 1, item: "2026 前驅物供應商 (中鋼/海華) 取得歐盟認可查證機構英文報告", owner: "資材/採購部", done: false, note: "目前僅有 2025 用印內部宣告表；2026 正式期強制附認可查證報告" },
+          { id: 2, item: "補充強制附加參數 (Mn, Cr, Ni %, 還原劑, 消費前廢鋼%)", owner: "品保部/資材部", done: false, note: "需請中鋼於材質證明 (MTC) 增列化學成分與廢鋼比例" },
+          { id: 3, item: "依 Guidance 5D 將碳鋼與合金鋼/不鏽鋼扣件分組計算能耗", owner: "生管部/資材部", done: false, note: "目前為全廠 7318 混合平均，2026 應於 ERP/MES 分線分組" },
+          { id: 4, item: "建立電表與燃氣流量計之法定校正 SOP 與不確定度清冊", owner: "廠務部/品保部", done: true, note: "已納入 ISO 14064-1 盤查報告不確定度評估 (±6.92%)" },
+          { id: 5, item: "產出歐盟官方英文版 MP 與 MMD 文件並完成四眼原則簽核", owner: "ESG 專案小組", done: true, note: "本平台可直接匯出雙語稽核版 MP / MMD / 溝通模板" },
+          { id: 6, item: "完成 32 號及 60 號廠區外購電力併入邊界與物料平衡說明", owner: "財務/生管部", done: true, note: "已併入 7,042,100 kWh，消除邊界低報風險" }
+        ],
+        evidences: [
+          { code: "EV-BLT-01", doc: "2025 恒耀工業溫室氣體盤查報告書 (ISO 14064-1)", issuer: "TÜV Rheinland (#48303209 001)", scope: "Scope 1/2/3、不確定度、排除源" },
+          { code: "EV-BLT-02", doc: "生管系統 M8C / 19N / 資訊部 W89 產能統計表", issuer: "生管部 / 資訊部", scope: "Q_in=38,305 t / Q_prod=32,826 t / 包裝 35,020.55 t" },
+          { code: "EV-BLT-03", doc: "台電 15 處電費繳費憑證與 114 年外購電力總表", issuer: "廠務課 / 財務部", scope: "總用電 36,646.47 MWh (含 32/60 號廠區)" },
+          { code: "EV-BLT-04", doc: "中鋼 2025 Q1-Q4 CBAM 資料彙整表與 CFP 證書", issuer: "中國鋼鐵 (CSC)", scope: "PCFV 833760 / CB-2025Q1~Q4-04-7213" },
+          { code: "EV-BLT-05", doc: "海華鋼鐵 & 瑞賢實業 2025 委外加工能耗聲明", issuer: "海華 / 瑞賢", scope: "伸線 0.010+0.032；電鍍 3,302 t 加權資料" },
+          { code: "EV-BLT-06", doc: "歐盟法規 (EU) 2026/1740 & (EU) 2025/2620 & Guidance No.4", issuer: "European Commission", scope: "台灣 CN 7318 DV 2.707、Col A 標竿 0.038 + 1.364" }
+        ]
+      },
+      {
+        id: "boltun-2025-efda",
+        groupTag: "母公司/關聯法人",
+        nameZh: "恒耀工業股份有限公司（EFDA 申報口徑）",
+        nameEn: "Boltun Corporation (EFDA / Tainan Plant)",
+        templateLabel: "2025 範本（EFDA Q1-Q3 客戶申報版）",
+        year: 2025,
+        country: "TW",
+        unlocode: "TW TNN",
+        naceCode: "25.94 (Manufacture of fasteners)",
+        operatorName: "吳榮彬 (Wu, Jung-Pin)",
+        contactPerson: "Mickey Chen (莊博程)",
+        contactEmail: "mickey@boltun.com.tw",
+        contactPhone: "+886 6 2794013 ext.15263",
+        addressZh: "臺南市仁德區新田里新田二街 1 號",
+        addressEn: "No. 1, Hsin-Tien 2nd St., Jen-Der Dist., Tainan 71752, TW",
+        lat: "22.95768",
+        lon: "120.26388",
+        regIds: "99659654（仁德廠）",
+        mpRef: "BOLTUN-EFDA-2025-Q1Q3",
+        mmdRef: "EFDA Template v02.10 (Optimas / EU Clients)",
+        verifier: "TÜV Rheinland ISO 14064-1 Report No. 48303209 001",
+        reportingStart: "2025-01-01",
+        reportingEnd: "2025-12-31",
+        exportEuTonnes: 853.4,
+        totalOutputTonnes: 41512.06,
+        massBalanceNote: "2025 全年中鋼盤元進貨 44,750 t，推算單耗比 m_i = 1.078，對應扣件成品產量 41,512.06 t（Q1-Q3 進貨 32,250 t 對應產量 29,916.51 t）。",
+        directEmissionsTotal: 456.6327,
+        electricityMWh: 72230.9833,
+        gridEF: 0.474,
+        gridEFSource: "經濟部能源署公告電力排碳係數 (0.474 tCO2e/MWh)",
+        dataQuality: "Measurements & verified national grid emission factor",
+        qaMethod: "Four eyes principle",
+        uncertaintyPct: "± 6.92%",
+        retentionYears: "15 年",
+        primaryCnCode: "73181692",
+        cnCodes: [
+          { code: "73181692", desc: "Nuts of iron or steel (Optimas Q1-Q3: 827.1 t)", category: "Iron or steel products" },
+          { code: "73181660", desc: "Self-locking steel nuts (10.3 t)", category: "Iron or steel products" },
+          { code: "73181699", desc: "Other nuts of iron or steel (13.7 t)", category: "Iron or steel products" },
+          { code: "73269098", desc: "Other articles of iron or steel (2.3 t)", category: "Iron or steel products" }
+        ],
+        precursors: [
+          {
+            id: "csc-7213-full",
+            name: "中鋼熱軋盤元 (CSC Wire Rod CN 7213)",
+            cnCode: "7213",
+            supplier: "中國鋼鐵 (CSC)",
+            country: "TW",
+            route: "BF-BOF (Route C)",
+            consumedTonnes: 44750,
+            seeDirect: 1.90816, // weighted so 1.078 * 1.90816 = 2.057 as reported in EFDA summary
+            secElec: 0.408,
+            elecEF: 0.586,
+            seeIndirect: 0.23933, // 1.078 * 0.23933 = 0.258
+            verifiedStatus: "EFDA 欄位 I.06–I.10 直接填入已加權後單耗貢獻值 (2.057 dir / 0.258 ind)",
+            isPrecursorBenchmark: true
+          },
+          {
+            id: "haihua-efda",
+            name: "海華鋼鐵 線材加工",
+            cnCode: "7217 (Wire Processing)",
+            supplier: "海華鋼鐵",
+            country: "TW",
+            route: "Wire drawing",
+            consumedTonnes: 44750,
+            seeDirect: 0.00928, // 1.078 * 0.00928 = 0.010
+            secElec: 0.0626,
+            elecEF: 0.474,
+            seeIndirect: 0.02968, // 1.078 * 0.02968 = 0.032
+            verifiedStatus: "海華 2025 CBAM 報告",
+            isPrecursorBenchmark: false
+          }
+        ],
+        sites: [
+          { zone: "EFDA A.01–A.09", addr: "No. 1, Hsin-Tien 2nd St., Jen-Der Dist., Tainan 71752", process: "Cold heading, Threading, Heat treatment, Surface coating", status: "EFDA 申報主廠" }
+        ],
+        processSteps: [
+          { step: "1. 中鋼盤元採購 (I.01–I.05)", mode: "前驅物 (CN 7213)", input: "44,750 t (Q1-Q3: 32,250 t)", output: "線材庫存", energy: "SEE_dir=2.057 / SEE_ind=0.258", owner: "資材部", evidence: "EFDA I.06-I.10" },
+          { step: "2. 海華委外伸線加工", mode: "委外前處理", input: "盤元", output: "線材", energy: "SEE_dir=0.010 / SEE_ind=0.032", owner: "外包組", evidence: "海華聲明" },
+          { step: "3. 廠內成型、熱處理與用電 (G.01–G.07)", mode: "廠內製程", input: "線材 (m_i=1.078)", output: "41,512.06 t 成品", energy: "1.740 MWh/t × 0.474 = 0.825；直排 0.011", owner: "製造/廠務", evidence: "EFDA E.07–E.12" }
+        ],
+        emissionSources: [
+          { id: "G.01", equip: "廠內用電強度 (E.11 / G.01)", type: "Scope 2", fuel: "外購電網電力", process: "全製程", meter: "台電電費單 (0.474 tCO2/MWh)", freq: "季度彙總", valueText: "1.740 MWh/t (SEE_ind = 0.825)" },
+          { id: "E.07", equip: "網帶熱處理爐 LPG/LNG", type: "Scope 1", fuel: "燃氣", process: "熱處理", meter: "氣體抄表發票", freq: "月結", valueText: "SEE_dir = 0.011 tCO2e/t" }
+        ],
+        auditDiscrepancies: [
+          {
+            title: "EFDA 填報單耗口徑 (m_i=1.078) 與 MMD 全廠口徑 (m_i=1.165) 差異說明",
+            severity: "watch",
+            detail: "EFDA 客戶回報表以 2025 中鋼進貨量與理論單耗 1.078 反推產量 41,512 t，且直接將 2.067 / 0.290 加總進總 SEE (2.078 dir / 1.115 ind)。2026 正式查證時應統一對齊 MMD 實測產量與加權計算口徑，避免客戶端與第三方查證數字不一致。",
+            impact: "建議 2026 正式申報統一以「MMD 實測口徑」為唯一基準版本。",
+            evidenceRef: "EFDA_欄位對照表 vs MMD V1.0"
+          }
+        ],
+        readinessChecklist: [
+          { id: 1, item: "EFDA v02.10 所有欄位 (A.01–I.10) 對應數據齊備", owner: "業務部/ESG小組", done: true, note: "已完成 Optimas 等客戶 9 項 8 碼 CN Code 對照" },
+          { id: 2, item: "對齊 EFDA 進料單耗 (1.078) 與實際財務盤點損耗 (1.165)", owner: "生管部", done: false, note: "2026 需統一為單一口徑" }
+        ],
+        evidences: [
+          { code: "EV-EFDA-01", doc: "恒耀工業 2025 Q1-Q3 CBAM EFDA 填報資料表", issuer: "ESG 小組", scope: "Optimas 進口量 853.4 t、E.07=2.078、E.11=1.74" },
+          { code: "EV-EFDA-02", doc: "EFDA Template v02.10 官方欄位對照指引", issuer: "EFDA / European Commission", scope: "A.01–A.09, C.01–C.02, E.01–E.14, G.01–G.07, I.01–I.10" }
+        ]
+      },
+      {
+        id: "qst-2025-q4",
+        groupTag: "上市母體集團",
+        nameZh: "恒耀國際股份有限公司",
+        nameEn: "QST International Corp.",
+        templateLabel: "2025 範本（Communication Template V2.1 Q4 實績）",
+        year: 2025,
+        country: "TW",
+        unlocode: "TW",
+        naceCode: "25.94 (Manufacture of fasteners)",
+        operatorName: "吳榮彬 (Wu, Jung-Pin)",
+        contactPerson: "CBAM 專案小組 (恒耀國際永續發展組)",
+        contactEmail: "cbam@qst.com.tw",
+        contactPhone: "+886 6 266-1234",
+        addressZh: "臺南市仁德區上崙里中正路一段 616 號 & 歸仁區中正南路二段 2 號",
+        addressEn: "No.203, Sec. 1, Chang-Rong Rd., East Dist. / No. 616, Sec.1, Zhong-Zheng Rd., Ren-De Dist., Tainan City, TW",
+        lat: "22.9847666",
+        lon: "120.2180223",
+        regIds: "仁德上崙廠 (717010)、歸仁保安廠 (711015)；註：勝利一街 52/56 號於 2026/02 已關閉",
+        mpRef: "QST-MP-2025-V2.1",
+        mmdRef: "2025Q4 (UPDATED 2.1) CBAM Communication Template",
+        verifier: "TÜV Rheinland (2025 ISO 14064-1 盤查 + 2026 CBAM Pre-verification 問卷對齊)",
+        reportingStart: "2025-09-01",
+        reportingEnd: "2025-12-31",
+        exportEuTonnes: 5182,
+        totalOutputTonnes: 14738,
+        massBalanceNote: "依據 2025Q4 Communication Template D_Processes：Fasteners 合格總產量 14,738 t（全數為市場銷售，Consumed internally = 0）；投入盤元與抽線皆為 16,523 t (m_i = 1.121116)，委外表面處理 14,738 t (m_i = 1.000)。",
+        directEmissionsTotal: 1.192,
+        electricityMWh: 25445,
+        gridEF: 0.474,
+        gridEFSource: "經濟部能源署 2025 台灣電力排碳係數 (0.474 tCO2/MWh, D.4(b))",
+        dataQuality: "Mostly measurements & national standard factors for e.g. emission factors",
+        qaMethod: "Four eyes principle",
+        uncertaintyPct: "± 5.0% 重大性門檻管控中",
+        retentionYears: "15 年",
+        primaryCnCode: "73181692",
+        cnCodes: [
+          { code: "73181499", desc: "Self-tapping screws of iron or steel other than stainless", category: "Iron or steel products" },
+          { code: "73181542", desc: "Screws and bolts, of iron or steel other than stainless (≤6mm)", category: "Iron or steel products" },
+          { code: "73181548", desc: "Screws and bolts, of iron or steel other than stainless (>6mm)", category: "Iron or steel products" },
+          { code: "73181692", desc: "Nuts of iron or steel other than stainless, internal diameter ≤12mm", category: "Iron or steel products" },
+          { code: "73181699", desc: "Nuts of iron or steel other than stainless, other", category: "Iron or steel products" }
+        ],
+        precursors: [
+          {
+            id: "qst-pp1-wirerod",
+            name: "PP1: Steel Wire Rod (鋼鐵盤元 — 中鋼/新日鐵/POSCO)",
+            cnCode: "7213",
+            supplier: "CSC / Nippon Steel (JP) / POSCO (KR)",
+            country: "TW",
+            route: "All production routes (BF-BOF)",
+            consumedTonnes: 16523,
+            seeDirect: 2.112,
+            secElec: 0.333,
+            elecEF: 0.586,
+            seeIndirect: 0.195138,
+            verifiedStatus: "Measured（中鋼 2025Q3 宣告值 2.112 dir / 0.195 ind）；2026 需各鋼廠第三方查證報告",
+            isPrecursorBenchmark: true
+          },
+          {
+            id: "qst-pp2-drawing",
+            name: "PP2: Wire Drawing (委外抽線與球化退火前處理)",
+            cnCode: "7217 (前處理)",
+            supplier: "協力伸線廠 (Taiwan)",
+            country: "TW",
+            route: "All production routes",
+            consumedTonnes: 16523,
+            seeDirect: 0.009,
+            secElec: 0.075,
+            elecEF: 0.474,
+            seeIndirect: 0.03555,
+            verifiedStatus: "Measured (E_PurchPrec PP2)",
+            isPrecursorBenchmark: false
+          },
+          {
+            id: "qst-pp3-surface",
+            name: "PP3: Surface Treatment (委外表面處理 — 電鍍塗層/點膠 4 家)",
+            cnCode: "7318 (委外工序)",
+            supplier: "4 家主要表面處理協力廠",
+            country: "TW",
+            route: "Electroplating & Patching",
+            consumedTonnes: 14738,
+            seeDirect: 0.122081,
+            secElec: 0.097222,
+            elecEF: 0.474,
+            seeIndirect: 0.046083228,
+            verifiedStatus: "Measured (E_PurchPrec PP3 — 依實務計入電鍍與點膠燃氣/用電)",
+            isPrecursorBenchmark: false
+          }
+        ],
+        sites: [
+          { zone: "Plant 1 (仁德上崙廠)", addr: "717 臺南市仁德區上崙里中正路一段 616 號", process: "成型、搓牙、高週波/調質熱處理、光學/渦電流/人工分檢、包裝", status: "主要生產廠區" },
+          { zone: "Plant 2 (歸仁保安廠)", addr: "711 臺南市歸仁區武東里中正南路二段 2 號", process: "扣件製造與測試（含台灣聯信檢測併入申報）", status: "主要生產廠區" },
+          { zone: "Closed Site 3 & 4", addr: "臺南市仁德區新田里勝利一街 52 號 / 56 號", process: "原舊廠址（2026/02 已正式關閉）", status: "2026/02 已關閉排除" }
+        ],
+        processSteps: [
+          { step: "1. 盤元進料 (PP1)", mode: "前驅物 (3家鋼廠)", input: "CSC / Nippon / POSCO (16,523 t)", output: "熱軋盤元", energy: "SEE_dir=2.112 / SEE_ind=0.195138", owner: "採購部", evidence: "鋼廠 CBAM 宣告與 IQC" },
+          { step: "2. 伸線加工 (PP2)", mode: "委外前處理", input: "16,523 t 盤元", output: "冷抽線材", energy: "SEE_dir=0.009 / SEE_ind=0.03555", owner: "委外組", evidence: "E_PurchPrec PP2" },
+          { step: "3. 廠內成型/搓牙/熱處理/分檢", mode: "廠內 (上崙/歸仁)", input: "16,523 t 線材", output: "14,738 t 半成品", energy: "電力 25,445 MWh (0.474 EF)、DirEm* 1.192 tCO2e", owner: "生產/廠務部", evidence: "D_Processes R054/R065、台電帳單" },
+          { step: "4. 表面處理與點膠 (PP3)", mode: "委外 (4家協力廠)", input: "14,738 t 扣件", output: "電鍍/防鬆成品", energy: "SEE_dir=0.122081 / SEE_ind=0.046083", owner: "委外組", evidence: "E_PurchPrec PP3、協力廠能耗收集表" },
+          { step: "5. 包裝與輸歐申報", mode: "廠內", input: "14,738 t (輸歐約 5,182 t)", output: "CN 73181499–73181699", energy: "總 SEE_dir=2.500048 / SEE_ind=1.123067", owner: "永續/業務部", evidence: "Summary_Communication & TÜV 問卷" }
+        ],
+        emissionSources: [
+          { id: "QST-ES-01", equip: "廠內直接排放源 (DirEm*)", type: "Scope 1", fuel: "燃氣 / 製程燃料", process: "Fasteners (D_Processes)", meter: "流量計與採購帳單", freq: "季度彙整", valueText: "1.192 tCO2e (0.0000809 tCO2e/t)" },
+          { id: "QST-ES-02", equip: "廠內外購電力 (上崙 + 歸仁 + 台灣聯信)", type: "Scope 2", fuel: "台電電網電力", process: "Fasteners", meter: "台電電表 (0.474 tCO2/MWh)", freq: "每月對帳", valueText: "25,445.0 MWh (12,060.93 tCO2e)" }
+        ],
+        auditDiscrepancies: [
+          {
+            title: "重點查核一：中鋼/新日鐵/POSCO 多來源前驅物之 2026 第三方查證報告齊備度",
+            severity: "watch",
+            detail: "恒耀國際盤元採購涵蓋 3 家鋼廠（中鋼、日本新日鐵、韓國 POSCO），目前溝通模板 PP1 採單一代表值 (2.112)。2026 正式期須按採購噸數進行加權平均，且 3 家鋼廠皆需提供歐盟認可查證機構報告。",
+            impact: "若特定鋼廠無報告，該比例須改用對應出口國預設值（TW 2.298 / JP / KR）。",
+            evidenceRef: "TUV_QST C.13、E_PurchPrec PP1"
+          },
+          {
+            title: "重點查核二：勝利一街 52 / 56 號於 2026/02 關閉之跨年度邊界切割",
+            severity: "resolved",
+            detail: "2025 範本包含該舊廠區歷史營運；2026 正式期起應於 MP 與 MMD 明載該兩處於 2026/02 關閉退租，僅保留 1–2 月殘餘用電並自 3 月起剔除系統邊界。",
+            impact: "確保 2026 實地查核 (Site Visit) 時廠址清單與現況完全相符。",
+            evidenceRef: "TUV CBAM Verification Questionnaire QST (C.9)"
+          },
+          {
+            title: "重點查核三：母子公司 (廈門/越南/德國 ESKA) 與台灣聯信邊界控管",
+            severity: "resolved",
+            detail: "台灣聯信檢測設備共用保安廠房已併入 QST 盤查；廈門同恒/安恒、越南 Boltun Intl.、德國 ESKA 等 12 家海外據點採獨立法人邊界，不得混淆。",
+            impact: "符合集團子公司盤查認證邊界分析表規範。",
+            evidenceRef: "《恒耀國際相關子公司溫室氣體盤查認證邊界與填報狀態分析表》"
+          }
+        ],
+        readinessChecklist: [
+          { id: 1, item: "TÜV CBAM 查證前置問卷 (A–E) 與廠址現況 (2+2關閉) 確認", owner: "永續組", done: true, note: "已完成 TUV CBAM Verification Questionnaire V0_20261124_QST" },
+          { id: 2, item: "C_Emissions&Energy 與 D_Processes 排放平衡誤差趨近 0%", owner: "數據管理員", done: true, note: "Summary_Processes 檢核 Rest 僅 0.00058% (12,061 vs 12,060.93)" },
+          { id: 3, item: "3 家上游鋼廠 (CSC/Nippon/POSCO) 分來源加權計算與查證報告追蹤", owner: "採購部", done: false, note: "2026 Q1-Q2 須補齊新日鐵與 POSCO 認可查證證明" },
+          { id: 4, item: "4 家委外表面處理廠 (PP3) 能耗佐證單據歸檔", owner: "委外管理組", done: false, note: "需與 CPV 傳票與過磅紀錄一一勾稽" },
+          { id: 5, item: "建立 2026 鋁製部件 (CN 7616) 若出口歐盟之獨立製程邊界", owner: "ESG 小組", done: true, note: "目前主要出口為 CN 7318 (5,182 t/年)" }
+        ],
+        evidences: [
+          { code: "EV-QST-01", doc: "2025Q4 (UPDATED 2.1) CBAM Communication template for installations", issuer: "恒耀國際", scope: "14,738 t 產量 / 25,445 MWh / SEE 2.500048 & 1.123067" },
+          { code: "EV-QST-02", doc: "TUV CBAM Verification Questionnaire V0_20261124_QST", issuer: "TÜV Rheinland / QST", scope: "5,182 t 輸歐量、2+2關閉廠址、3家鋼廠、4家表面處理" },
+          { code: "EV-QST-03", doc: "恒耀國際 2025 溫室氣體盤查報告書 & 產品碳足跡 (ISO 14067)", issuer: "TÜV / 永續組", scope: "Verification Contract Signed 2026/10/14" },
+          { code: "EV-QST-04", doc: "歐盟法規 (EU) 2026/1740 & 2025/2620 & Guidance 5D", issuer: "European Commission", scope: "CN 73181499–73181699 預設值 2.707 & 標竿值" }
+        ]
+      },
+      {
+        id: "xiamen-tongheng-2026-draft",
+        groupTag: "集團海外子公司 (2026 增修範本)",
+        nameZh: "廈門同恒金屬有限公司（2026 增修示範）",
+        nameEn: "Xiamen Tongheng Metal Co., Ltd. (2026 Draft)",
+        templateLabel: "2026 套用增修示範（由 2025 範本延伸・高預設值預警）",
+        year: 2026,
+        country: "CN",
+        unlocode: "CN XMN",
+        naceCode: "25.94 (Manufacture of fasteners)",
+        operatorName: "集團子公司負責人",
+        contactPerson: "廈門同恒環安衛 / 碳盤聯絡人",
+        contactEmail: "esg-xiamen@qst.com.tw",
+        contactPhone: "+86 592 000-0000",
+        addressZh: "中國福建省廈門市生產基地廠區",
+        addressEn: "Tong'an Industrial Area, Xiamen, Fujian, CN",
+        lat: "24.7235",
+        lon: "118.1518",
+        regIds: "中國廈門生產基地（2026 H1 盤查已填報用電大戶）",
+        mpRef: "QST-XMN-TH-MP-2026-DRAFT",
+        mmdRef: "2026 H1 集團子公司盤查延伸範本",
+        verifier: "2026 待規劃第三方 CBAM 查證機構",
+        reportingStart: "2026-01-01",
+        reportingEnd: "2026-12-31",
+        exportEuTonnes: 2000,
+        totalOutputTonnes: 15488, // 2026 H1 7,744.03 t * 2 annualized demo
+        massBalanceNote: "依 2026 上半年集團子公司盤查統計：H1 產量 7,744.03 t、用電 14,745.50 MWh、移動柴油 20,760 L（此處以年化 2x 示範 2026 增修套用；尚待補齊固定源燃氣、冷媒及 CPV 傳票索引）。",
+        directEmissionsTotal: 110.5,
+        electricityMWh: 29491,
+        gridEF: 0.5366,
+        gridEFSource: "中國生態環境部國家電網排放因子參考值 (待確認最新年度公告)",
+        dataQuality: "Partially available — 尚待補齊熱處理燃氣與 CPV 單據勾稽",
+        qaMethod: "待導入集團四眼原則與 CPV 傳票索引",
+        uncertaintyPct: "待評估",
+        retentionYears: "15 年",
+        primaryCnCode: "73181595",
+        cnCodes: [
+          { code: "73181595", desc: "Screws and bolts (China EU 2026/1740 DV = 6.375!)", category: "Iron or steel products" },
+          { code: "73181692", desc: "Steel nuts (China EU 2026/1740 DV = 5.045!)", category: "Iron or steel products" }
+        ],
+        precursors: [
+          {
+            id: "cn-wirerod",
+            name: "中國鋼廠盤元 / 廈門安恒線材",
+            cnCode: "7213",
+            supplier: "中國上游鋼廠 / 廈門安恒",
+            country: "CN",
+            route: "BF-BOF (待查證)",
+            consumedTonnes: 17500,
+            seeDirect: 2.150,
+            secElec: 0.350,
+            elecEF: 0.5366,
+            seeIndirect: 0.18781,
+            verifiedStatus: "⚠️ 2026 增修重點：急需取得鋼廠 CBAM 查證報告，否則將套用中國懲罰性預設值 6.375！",
+            isPrecursorBenchmark: true
+          }
+        ],
+        sites: [
+          { zone: "廈門同恒廠區", addr: "廈門市同安生產基地", process: "扣件成型、熱處理、表面處理（用電大戶）", status: "2026 增修補證中" }
+        ],
+        processSteps: [
+          { step: "1. 盤元進料與安恒線材調撥", mode: "上游/集團關聯", input: "17,500 t 盤元", output: "抽線線材", energy: "待補齊鋼廠查證報告", owner: "採購部", evidence: "ERP 入庫單" },
+          { step: "2. 成型與熱處理", mode: "廠內", input: "線材", output: "扣件成品 15,488 t", energy: "年化用電 ~29,491 MWh；待補天然氣/柴油明細", owner: "廈門廠務", evidence: "2026 H1 盤查清冊" }
+        ],
+        emissionSources: [
+          { id: "XMN-01", equip: "廠內移動源柴油", type: "移動源 (注意邊界)", fuel: "柴油 (H1: 20,760 L)", process: "廠內物流", meter: "油單", freq: "月結", valueText: "需區分製程用油與非納管運輸" },
+          { id: "XMN-02", equip: "廠區用電", type: "Scope 2", fuel: "電網電力", process: "全製程", meter: "電費帳單", freq: "月結", valueText: "H1 14,745.50 MWh" }
+        ],
+        auditDiscrepancies: [
+          {
+            title: "高風險預警：中國 CN 7318 歐盟預設值高達 6.375 tCO2e/t（為台灣 2.35 倍）",
+            severity: "critical",
+            detail: "依據 (EU) 2026/1740，中國產製 731815 系列螺絲基底預設值為 6.375（加計 2026 +10% 後達 7.013）。若無法完成實測查證，每出口 1,000 噸將多繳逾 40 萬歐元碳稅。",
+            impact: "極高財務衝擊，建議列為 2026 集團優先輔導查證據點。",
+            evidenceRef: "EU 2026/1740 Annex I CN Table & 集團子公司盤查狀態表"
+          }
+        ],
+        readinessChecklist: [
+          { id: 1, item: "建立 CPV 傳票與發票佐證索引表", owner: "廈門財務/環安", done: false, note: "2026 H1 盤查待補強事項" },
+          { id: 2, item: "盤點熱處理/表面處理之固定源天然氣、柴油與冷媒設備", owner: "廈門廠務", done: false, note: "目前固定源與冷媒尚未填報" },
+          { id: 3, item: "聯繫上游鋼廠提供 CBAM 查證資料", owner: "集團採購", done: false, note: "避免套用中國 6.375 預設值" }
+        ],
+        evidences: [
+          { code: "EV-XMN-01", doc: "恒耀國際相關子公司溫室氣體盤查認證邊界與填報狀態分析表 (2026 H1)", issuer: "集團永續組", scope: "H1 產量 7,744.03 t / 用電 14,745.50 MWh" },
+          { code: "EV-XMN-02", doc: "EU Implementing Regulation (EU) 2026/1740 China Default Values", issuer: "European Commission", scope: "CN 731815xx = 6.375 / 731816xx = 5.045" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    const state = {
+      companies: JSON.parse(JSON.stringify(INITIAL_COMPANIES)),
+      selectedId: "boltun-2025-mmd",
+      activeTab: "calc",          // 'calc' | 'mp' | 'mmd' | 'comm' | 'evidences'
+      simYear: 2026,              // 2026 | 2027 | 2028
+      carbonPriceEur: 75,         // €/tCO2e
+      fxRateTwd: 35.15,           // TWD/EUR
+      twCarbonFeeOffsetEur: 0,    // e.g. NT$300 / 35.15 = 8.53 €/tCO2e if eligible
+      mmdLang: "zh",              // 'zh' | 'en'
+      commSubTab: "Summary_Communication",
+      editMode: false,
+      toast: null,
+      showCloneModal: false
+    };
+
+    function getCurrentCompany() {
+      return state.companies.find(c => c.id === state.selectedId) || state.companies[0];
+    }
+
+    function notify(msg) {
+      state.toast = msg;
+      render();
+      setTimeout(() => {
+        if (state.toast === msg) {
+          state.toast = null;
+          render();
+        }
+      }, 3600);
+    }
+
+    // =========================================================================
+    // 4. CORE CBAM CALCULATION ENGINE (ACTUAL VS DEFAULT, 2026-2028)
+    // =========================================================================
+    function computeMetrics(comp, year) {
+      const policy = EU_POLICY_YEAR[year] || EU_POLICY_YEAR[2026];
+      const qProd = Math.max(1, Number(comp.totalOutputTonnes) || 1);
+      const qExport = Math.max(0, Number(comp.exportEuTonnes) || 0);
+
+      // Plant-level Specific Emissions
+      const seDirectPlant = (Number(comp.directEmissionsTotal) || 0) / qProd;
+      const totalElecEmissions = (Number(comp.electricityMWh) || 0) * (Number(comp.gridEF) || 0);
+      const seIndirectPlant = totalElecEmissions / qProd;
+      const secElecPlant = (Number(comp.electricityMWh) || 0) / qProd;
+
+      // Precursor breakdown
+      let precDirectContrib = 0;
+      let precIndirectContrib = 0;
+      let precElecContrib = 0;
+      let primaryMi = 1.0;
+
+      const precursorDetails = comp.precursors.map((p, idx) => {
+        const mi = (Number(p.consumedTonnes) || 0) / qProd;
+        if (idx === 0 || p.isPrecursorBenchmark) {
+          if (idx === 0) primaryMi = mi;
+        }
+        const dContrib = mi * (Number(p.seeDirect) || 0);
+        const iContrib = mi * (Number(p.seeIndirect) || 0);
+        const eContrib = mi * (Number(p.secElec) || 0);
+        precDirectContrib += dContrib;
+        precIndirectContrib += iContrib;
+        precElecContrib += eContrib;
+        return { ...p, mi, dContrib, iContrib, eContrib };
+      });
+
+      const seeDirectActual = seDirectPlant + precDirectContrib;
+      const seeIndirectActual = seIndirectPlant + precIndirectContrib;
+      const seeTotalActual = seeDirectActual + seeIndirectActual;
+      const embeddedElecTotal = secElecPlant + precElecContrib;
+
+      // Column A Weighted Benchmark (EU 2025/2620)
+      const bmWeightedActual = EU_BENCHMARKS.processFastener + (primaryMi * EU_BENCHMARKS.precursorBFBOF);
+      const sefaActual = policy.cbamFactor * policy.cscf * bmWeightedActual;
+      const netTaxableActual = Math.max(0, seeDirectActual - sefaActual);
+
+      // Default Value Lookup (EU 2026/1740)
+      const countryDVs = EU_DEFAULT_VALUES[comp.country] || EU_DEFAULT_VALUES.TW;
+      const dvEntry = countryDVs[comp.primaryCnCode] || Object.values(countryDVs)[0] || { dv: 2.707, desc: "Fasteners" };
+      const dvBase = dvEntry.dv;
+      const seeDvGross = dvBase * (1 + policy.markup);
+      const sefaDv = policy.cbamFactor * policy.cscf * EU_BENCHMARKS.defaultComposite;
+      const netTaxableDv = Math.max(0, seeDvGross - sefaDv);
+
+      // Financial Impact (for qExport tonnes)
+      const effPriceEur = Math.max(0, (Number(state.carbonPriceEur) || 0) - (Number(state.twCarbonFeeOffsetEur) || 0));
+      const actualCerts = netTaxableActual * qExport;
+      const dvCerts = netTaxableDv * qExport;
+      const actualCostEur = actualCerts * effPriceEur;
+      const dvCostEur = dvCerts * (Number(state.carbonPriceEur) || 0); // Default path has no carbon price offset
+      const savingsEur = dvCostEur - actualCostEur;
+      const savingsTwd = savingsEur * (Number(state.fxRateTwd) || 35.15);
+      const savingsPct = dvCostEur > 0 ? (savingsEur / dvCostEur) * 100 : 0;
+
+      return {
+        policy,
+        qProd,
+        qExport,
+        seDirectPlant,
+        seIndirectPlant,
+        secElecPlant,
+        totalElecEmissions,
+        precursorDetails,
+        precDirectContrib,
+        precIndirectContrib,
+        primaryMi,
+        seeDirectActual,
+        seeIndirectActual,
+        seeTotalActual,
+        embeddedElecTotal,
+        bmWeightedActual,
+        sefaActual,
+        netTaxableActual,
+        dvBase,
+        dvEntry,
+        seeDvGross,
+        sefaDv,
+        netTaxableDv,
+        actualCerts,
+        dvCerts,
+        actualCostEur,
+        dvCostEur,
+        savingsEur,
+        savingsTwd,
+        savingsPct
+      };
+    }
+
+    // =========================================================================
+    // 5. AUDIT-READY FILE GENERATORS (.XLS MULTI-SHEET, .DOC WORD, .CSV, .JSON)
+    // =========================================================================
+    function xmlEsc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildSpreadsheetML(sheets) {
+      let xml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Arial" ss:Size="10"/></Style>
+  <Style ss:ID="Title"><Font ss:FontName="Arial" ss:Size="13" ss:Bold="1" ss:Color="#0F172A"/><Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="Header"><Font ss:FontName="Arial" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#1E3A5F" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="Cell"><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+  <Style ss:ID="Num"><NumberFormat ss:Format="0.0000"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+  <Style ss:ID="Bold"><Font ss:FontName="Arial" ss:Size="10" ss:Bold="1"/><Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#94A3B8"/></Borders></Style>
+ </Styles>`;
+
+      sheets.forEach(sheet => {
+        const safeName = sheet.name.replace(/[:\\/?*\[\]]/g, "_").slice(0, 31);
+        xml += `<Worksheet ss:Name="${xmlEsc(safeName)}"><Table>`;
+        sheet.rows.forEach((row, rIdx) => {
+          xml += `<Row>`;
+          row.forEach(cell => {
+            let val = cell;
+            let style = "Cell";
+            let type = "String";
+            if (cell && typeof cell === "object" && !Array.isArray(cell)) {
+              val = cell.v;
+              style = cell.s || (typeof val === "number" ? "Num" : "Cell");
+            } else if (rIdx === 0) {
+              style = "Title";
+            } else if (rIdx === 1) {
+              style = "Header";
+            } else if (typeof val === "number") {
+              style = "Num";
+            }
+            if (typeof val === "number" && Number.isFinite(val)) {
+              type = "Number";
+            } else {
+              val = val == null ? "" : String(val);
+            }
+            xml += `<Cell ss:StyleID="${style}"><Data ss:Type="${type}">${xmlEsc(val)}</Data></Cell>`;
+          });
+          xml += `</Row>`;
+        });
+        xml += `</Table></Worksheet>`;
+      });
+      xml += `</Workbook>`;
+      return xml;
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Export 1: Monitoring Plan (MP) Multi-Sheet Audit Workbook (.xls)
+    function downloadMPWorkbook() {
+      const c = getCurrentCompany();
+      const m = computeMetrics(c, state.simYear);
+      const sheets = [
+        {
+          name: "A_INSTALLATION",
+          rows: [
+            [`CBAM MONITORING PLAN (MP) — ${c.nameEn} (${c.year} Baseline / ${state.simYear} View)`],
+            ["Field / Parameter", "Value", "Audit Evidence / Regulatory Reference"],
+            ["Operator / Legal Name", `${c.nameZh} / ${c.nameEn}`, "Company Registration & CBAM Registry"],
+            ["Monitoring Plan Reference", c.mpRef, "Version Controlled Document"],
+            ["Reporting Period", `${c.reportingStart} to ${c.reportingEnd}`, "(EU) 2025/2547 Reporting Boundary"],
+            ["Primary Plant Address", `${c.addressZh} (${c.addressEn})`, c.regIds],
+            ["Coordinates & UN/LOCODE", `Lat ${c.lat}° N, Long ${c.lon}° E | ${c.unlocode}`, "GPS Verification"],
+            ["Economic Activity (NACE)", c.naceCode, "EU NACE Rev. 2"],
+            ["Contact Person", `${c.contactPerson} (${c.contactEmail}, ${c.contactPhone})`, "Authorized Liaison"],
+            ["Verification Body", c.verifier, "ISO 14064-1 / EN ISO 17029 / 14065"],
+            ...c.sites.map(s => [`Installation Sub-site: ${s.zone}`, `${s.addr} — ${s.process}`, s.status])
+          ]
+        },
+        {
+          name: "B_CBAM_GOODS",
+          rows: [
+            ["B. CBAM GOODS & FUNCTIONAL UNITS"],
+            ["CN Code (8-digit)", "Commercial Description", "Category", "Functional Unit", "Annual Output (t)", "EU Export (t)", "EU 2026/1740 DV (Base)"],
+            ...c.cnCodes.map(cn => {
+              const dv = (EU_DEFAULT_VALUES[c.country]?.[cn.code]?.dv) || m.dvBase;
+              return [cn.code, cn.desc, cn.category, "1 metric tonne (t)", c.totalOutputTonnes, c.exportEuTonnes, dv];
+            })
+          ]
+        },
+        {
+          name: "C_PROCESS_MAP",
+          rows: [
+            ["C. PRODUCTION PROCESSES & SYSTEM BOUNDARY MAP"],
+            ["Process Step", "Execution Mode", "Input Materials", "Output / Intermediate", "Energy / Fuel", "Process Owner", "Audit Evidence"],
+            ...c.processSteps.map(p => [p.step, p.mode, p.input, p.output, p.energy, p.owner, p.evidence])
+          ]
+        },
+        {
+          name: "D_E_SOURCES_DATA",
+          rows: [
+            ["D & E. EMISSION SOURCES & ACTIVITY DATA"],
+            ["Source ID", "Equipment / Source", "Scope / Type", "Fuel / Energy", "Process Served", "Meter / Source", "Monitoring Freq", "2025/2026 Value"],
+            ...c.emissionSources.map(e => [e.id, e.equip, e.type, e.fuel, e.process, e.meter, e.freq, e.valueText])
+          ]
+        },
+        {
+          name: "F_G_PRECURSORS_MASS",
+          rows: [
+            ["F & G. PRECURSORS & MASS BALANCE ALLOCATION"],
+            ["Precursor Name", "CN Code", "Supplier", "Country", "Route", "Consumed (t)", "m_i (t/t)", "SEE_direct", "SEE_indirect", "Verification Status"],
+            ...m.precursorDetails.map(p => [p.name, p.cnCode, p.supplier, p.country, p.route, p.consumedTonnes, Number(p.mi.toFixed(6)), p.seeDirect, p.seeIndirect, p.verifiedStatus]),
+            ["Mass Balance Summary", "Total Output (t):", c.totalOutputTonnes, "Primary m_i:", Number(m.primaryMi.toFixed(6)), "Total SEE_dir:", Number(m.seeDirectActual.toFixed(6)), "BM_weighted (Col A):", Number(m.bmWeightedActual.toFixed(6)), c.massBalanceNote]
+          ]
+        },
+        {
+          name: "J_A5_COMPLIANCE",
+          rows: [
+            ["J. EU ANNEX II SECTION A.5 MINIMUM ELEMENTS COMPLIANCE MATRIX"],
+            ["Item #", "Minimum Required Element", "Applicable?", "MP / MMD Reference", "Audit Status"],
+            ...ANNEX_II_A5_ITEMS.map(a => [a.id, a.topic, a.app, a.ref, a.app === "N/A" ? "Not Applicable" : "Documented & Traceable"])
+          ]
+        },
+        {
+          name: "K_VERIFIER_READINESS",
+          rows: [
+            ["K. THIRD-PARTY VERIFICATION READINESS & EVIDENCE CITATIONS"],
+            ["No.", "Verification Readiness Item", "Owner", "Status", "Action / Notes"],
+            ...c.readinessChecklist.map(r => [r.id, r.item, r.owner, r.done ? "Ready" : "Action Required (2026)", r.note]),
+            ["", "", "", "", ""],
+            ["Evidence ID", "Supporting Document / Regulation", "Issuer / Authority", "Scope / Citation", ""],
+            ...c.evidences.map(ev => [ev.code, ev.doc, ev.issuer, ev.scope, ""])
+          ]
+        }
+      ];
+      const xml = buildSpreadsheetML(sheets);
+      triggerDownload(`${c.id}_CBAM_MP_Audit_Workbook.xls`, xml, "application/vnd.ms-excel;charset=utf-8");
+      notify(`已下載 ${c.nameZh} 稽核用 MP 多分頁工作簿 (.xls)`);
+    }
+
+    // Export 2: Communication Template V2.1 + EFDA Mapping + Actual vs DV (.xls)
+    function downloadCommTemplateWorkbook() {
+      const c = getCurrentCompany();
+      const m = computeMetrics(c, state.simYear);
+      const sheets = [
+        {
+          name: "Summary_Communication",
+          rows: [
+            [`CBAM Communication Template (V2.1 Aligned) — ${c.nameEn}`],
+            ["Section", "Parameter", "Value", "Unit / Notes"],
+            ["1. Installation", "Name of installation (English)", c.nameEn, c.nameZh],
+            ["1. Installation", "Street, Number", c.addressEn, c.regIds],
+            ["1. Installation", "Economic activity (NACE)", c.naceCode, "Fasteners"],
+            ["1. Installation", "Country / UNLOCODE", `${c.country} / ${c.unlocode}`, `Lat ${c.lat}, Long ${c.lon}`],
+            ["1. Installation", "Reporting Period", `${c.reportingStart} to ${c.reportingEnd}`, c.mmdRef],
+            ["1. Installation", "Verifier / Assurance", c.verifier, c.qaMethod],
+            ["2. Summary", "Aggregated Goods Category", "Iron or steel products (Complex Goods)", `Primary CN ${c.primaryCnCode}`],
+            ["2. Summary", "SEE (direct) — Actual", Number(m.seeDirectActual.toFixed(8)), "tCO2e/t"],
+            ["2. Summary", "SEE (indirect) — Actual", Number(m.seeIndirectActual.toFixed(8)), "tCO2e/t"],
+            ["2. Summary", "SEE (total) — Actual", Number(m.seeTotalActual.toFixed(8)), "tCO2e/t"],
+            ["2. Summary", `EU Default Value (${state.simYear}, +${(m.policy.markup*100).toFixed(0)}%)`, Number(m.seeDvGross.toFixed(4)), `Base DV=${m.dvBase} (EU 2026/1740)`],
+            ["2. Summary", `SEFA Free Allocation (${state.simYear})`, Number(m.sefaActual.toFixed(4)), `Col A BM=${m.bmWeightedActual.toFixed(4)} × CBAM_y=${m.policy.cbamFactor}`]
+          ]
+        },
+        {
+          name: "Summary_Products",
+          rows: [
+            ["Summary of CBAM Products by 8-Digit CN Code"],
+            ["Production Process", "Aggregated Goods Category", "CN Code", "CN Description", "SEE (direct) Actual", "SEE (indirect) Actual", "Total SEE Actual", `EU DV Gross (${state.simYear})`, "Col A BM_weighted"],
+            ...c.cnCodes.map(cn => {
+              const dv = (EU_DEFAULT_VALUES[c.country]?.[cn.code]?.dv) || m.dvBase;
+              return ["Fasteners", cn.category, cn.code, cn.desc, Number(m.seeDirectActual.toFixed(8)), Number(m.seeIndirectActual.toFixed(8)), Number(m.seeTotalActual.toFixed(8)), Number((dv*(1+m.policy.markup)).toFixed(4)), Number(m.bmWeightedActual.toFixed(4))];
+            })
+          ]
+        },
+        {
+          name: "C_Emissions_and_Energy",
+          rows: [
+            ["C. Installation-Level Emissions & Energy Balance"],
+            ["Parameter", "Value", "Unit", "Reference / Quality"],
+            ["Total Direct Emissions (Scope 1 CBAM)", Number(c.directEmissionsTotal), "tCO2e", c.mpRef],
+            ["Electricity Consumed in CBAM Process", Number(c.electricityMWh), "MWh", "Utility Bills & Smart Meters"],
+            ["Electricity Emission Factor", Number(c.gridEF), "tCO2e/MWh", c.gridEFSource],
+            ["Total Indirect Emissions (Scope 2)", Number(m.totalElecEmissions.toFixed(4)), "tCO2e", "MWh × Grid EF"],
+            ["Data Quality", c.dataQuality, "-", c.qaMethod]
+          ]
+        },
+        {
+          name: "D_Processes",
+          rows: [
+            ["D. Production Process Level & Attributed Emissions"],
+            ["Parameter", "Value", "Unit", "Formula / Source"],
+            ["Production Process Name", "Fasteners (Cold heading, threading, heat treatment)", "-", "NACE 25.94"],
+            ["Total Production Level (Denominator)", m.qProd, "t", c.massBalanceNote],
+            ["Produced for the Market", m.qProd, "t", "100% Market"],
+            ["Directly Attributable Emissions (DirEm*)", Number(c.directEmissionsTotal), "tCO2e", "Scope 1 stationary/process"],
+            ["SE (direct) — In-house", Number(m.seDirectPlant.toFixed(8)), "tCO2e/t", "DirEm* / Q_prod"],
+            ["SE (indirect) — In-house", Number(m.seIndirectPlant.toFixed(8)), "tCO2e/t", "(MWh × EF) / Q_prod"],
+            ["Specific Electricity Consumption", Number(m.secElecPlant.toFixed(6)), "MWh/t", "MWh / Q_prod"],
+            ["Embedded Electricity (incl. precursors)", Number(m.embeddedElecTotal.toFixed(6)), "MWh/t", "In-house + sum(m_i × SEC_i)"]
+          ]
+        },
+        {
+          name: "E_PurchPrec",
+          rows: [
+            ["E. Purchased Precursors & Outsourced Processing"],
+            ["Precursor / Process", "CN Code", "Supplier", "Country", "Consumed (t)", "m_i (t/t)", "Precursor SEE_dir", "Precursor SEE_ind", "Attributed SEE_dir", "Attributed SEE_ind", "Source / Verification"],
+            ...m.precursorDetails.map(p => [p.name, p.cnCode, p.supplier, p.country, p.consumedTonnes, Number(p.mi.toFixed(6)), p.seeDirect, p.seeIndirect, Number(p.dContrib.toFixed(6)), Number(p.iContrib.toFixed(6)), p.verifiedStatus])
+          ]
+        },
+        {
+          name: "EFDA_Field_Mapping",
+          rows: [
+            ["EFDA v02.10 Official Field Mapping & Actual vs Default Comparison (2026-2028)"],
+            ["EFDA Code", "Field Name", "Reported Value", "Audit Citation"],
+            ["A.01–A.06", "Operator / Street / City / Country", `${c.nameEn} | ${c.addressEn} | ${c.country}`, c.regIds],
+            ["A.07–A.09", "Contact Person / Email / Tel", `${c.contactPerson} | ${c.contactEmail} | ${c.contactPhone}`, "Authorized Contact"],
+            ["C.01–C.02", "Reporting Period Start / End", `${c.reportingStart} / ${c.reportingEnd}`, "Annual Inventory"],
+            ["E.01–E.02", "CN Code / Goods Description", c.cnCodes.map(x=>x.code).join(", "), "EU CN 7318 Series"],
+            ["E.07", "Specific direct embedded emissions (SEE_direct)", Number(m.seeDirectActual.toFixed(4)), "In-house + Precursors"],
+            ["E.11–E.12", "Electricity per tonne / Grid EF", `${m.secElecPlant.toFixed(4)} MWh/t @ ${c.gridEF} tCO2/MWh`, c.gridEFSource],
+            ["G.01 / G.07", "Total Electricity (MWh) / Activity Level (t)", `${c.electricityMWh} MWh / ${m.qProd} t`, c.massBalanceNote],
+            ["I.01–I.10", "Primary Precursor & SEE", m.precursorDetails[0]?.name || "-", `dir=${m.precursorDetails[0]?.seeDirect}, ind=${m.precursorDetails[0]?.seeIndirect}`]
+          ]
+        },
+        {
+          name: "Financial_2026_2028",
+          rows: [
+            [`2026-2028 Actual vs EU Default Financial Impact (Export = ${m.qExport} t, Carbon Price = €${state.carbonPriceEur}/t)`],
+            ["Year", "CBAM_y", "Mark-up", "SEE_actual", "SEFA_actual", "Net Actual", "SEE_DV_gross", "SEFA_DV", "Net DV", "Actual Cost (EUR)", "Default Cost (EUR)", "Savings (EUR)", "Savings (TWD)"],
+            ...[2026, 2027, 2028].map(yr => {
+              const my = computeMetrics(c, yr);
+              return [yr, my.policy.cbamFactor, my.policy.markup, Number(my.seeDirectActual.toFixed(4)), Number(my.sefaActual.toFixed(4)), Number(my.netTaxableActual.toFixed(4)), Number(my.seeDvGross.toFixed(4)), Number(my.sefaDv.toFixed(4)), Number(my.netTaxableDv.toFixed(4)), Math.round(my.actualCostEur), Math.round(my.dvCostEur), Math.round(my.savingsEur), Math.round(my.savingsTwd)];
+            })
+          ]
+        }
+      ];
+      const xml = buildSpreadsheetML(sheets);
+      triggerDownload(`${c.id}_CBAM_Communication_Template_V2.1.xls`, xml, "application/vnd.ms-excel;charset=utf-8");
+      notify(`已下載 ${c.nameZh} 歐盟溝通模板與 EFDA 稽核工作簿 (.xls)`);
+    }
+
+    // Export 3: Formal Bilingual MMD & MP Audit Word Document (.doc)
+    function downloadAuditDoc(docType) {
+      const c = getCurrentCompany();
+      const m = computeMetrics(c, state.simYear);
+      const isMMD = docType === "mmd";
+      const title = isMMD
+        ? `${c.nameZh} (${c.nameEn}) — 歐盟 CBAM 溫室氣體監測文件 (MMD)`
+        : `${c.nameZh} (${c.nameEn}) — 歐盟 CBAM 監測計畫書 (MP / Annex II A.5)`;
+
+      const html = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>${title}</title>
+<style>
+  body { font-family: "Microsoft JhengHei", Arial, sans-serif; font-size: 10.5pt; color: #111827; line-height: 1.5; }
+  h1 { font-size: 16pt; color: #0f172a; border-bottom: 2px solid #1e3a5f; padding-bottom: 6px; }
+  h2 { font-size: 12.5pt; color: #1e3a5f; margin-top: 16px; border-left: 4px solid #1e3a5f; padding-left: 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #94a3b8; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #1e3a5f; color: #ffffff; font-weight: bold; }
+  .meta { background: #f1f5f9; padding: 8px 12px; border: 1px solid #cbd5e1; margin-bottom: 12px; }
+  .cite { color: #334155; font-size: 9pt; }
+</style>
+</head>
+<body>
+  <h1>${title}</h1>
+  <div class="meta">
+    <strong>文件編號 (Doc Ref):</strong> ${isMMD ? c.mmdRef : c.mpRef} &nbsp;|&nbsp;
+    <strong>適用報告期 (Reporting Period):</strong> ${c.reportingStart} ~ ${c.reportingEnd} (對照模擬年度: ${state.simYear})<br/>
+    <strong>營運者 / 聯絡人:</strong> ${c.operatorName} / ${c.contactPerson} (${c.contactEmail}) &nbsp;|&nbsp;
+    <strong>查證依據:</strong> ${c.verifier}
+  </div>
+
+  <h2>第一章、設施基本資訊與系統邊界 (Installation & System Boundaries)</h2>
+  <table>
+    <tr><th width="28%">法定項目 / Parameter</th><th>登錄與稽核內容 / Value & Evidence</th></tr>
+    <tr><td>公司名稱 / Operator</td><td>${c.nameZh} (${c.nameEn})</td></tr>
+    <tr><td>主要設施地址與座標</td><td>${c.addressZh}<br/>${c.addressEn}<br/>GPS: ${c.lat}° N, ${c.lon}° E | UN/LOCODE: ${c.unlocode}</td></tr>
+    <tr><td>工廠登記 / 轄區說明</td><td>${c.regIds}</td></tr>
+    <tr><td>NACE 代碼與產品 CN Codes</td><td>${c.naceCode}<br/>CN Codes: ${c.cnCodes.map(x=>x.code).join(", ")}</td></tr>
+    <tr><td>年度成品總產量 (分母)</td><td><strong>${m.qProd.toLocaleString()} t</strong>（輸歐數量參考：${m.qExport.toLocaleString()} t）<br/><span class="cite">${c.massBalanceNote}</span></td></tr>
+  </table>
+
+  <h2>第二章、廠址與製程流程邊界 (Sites & Production Process Map)</h2>
+  <table>
+    <tr><th>廠區 / Zone</th><th>地址 / Address</th><th>製程功能</th><th>邊界狀態</th></tr>
+    ${c.sites.map(s=>`<tr><td>${s.zone}</td><td>${s.addr}</td><td>${s.process}</td><td>${s.status}</td></tr>`).join("")}
+  </table>
+  <table>
+    <tr><th>製程步驟</th><th>執行模式</th><th>投入/產出</th><th>能源消耗</th><th>負責部門與佐證</th></tr>
+    ${c.processSteps.map(p=>`<tr><td>${p.step}</td><td>${p.mode}</td><td>${p.input} → ${p.output}</td><td>${p.energy}</td><td>${p.owner} (${p.evidence})</td></tr>`).join("")}
+  </table>
+
+  <h2>第三章、排放數據、前驅物加權與實際值/預設值對照 (Emissions & Precursors)</h2>
+  <table>
+    <tr><th>計算維度</th><th>2025/2026 實績數值</th><th>單位</th><th>法源 / 計算說明</th></tr>
+    <tr><td>廠內直接排放 (Scope 1)</td><td>${c.directEmissionsTotal} (SEE = ${m.seDirectPlant.toFixed(6)})</td><td>tCO2e (tCO2e/t)</td><td>固定燃燒與製程直排</td></tr>
+    <tr><td>廠內外購電力 (Scope 2)</td><td>${c.electricityMWh.toLocaleString()} MWh (SEE = ${m.seIndirectPlant.toFixed(6)})</td><td>MWh (tCO2e/t)</td><td>EF = ${c.gridEF} (${c.gridEFSource})</td></tr>
+    <tr><td>成品總特定直接碳排 (SEE_direct, actual)</td><td><strong>${m.seeDirectActual.toFixed(6)}</strong></td><td>tCO2e/t</td><td>廠內直接 + Σ(m_i × 前驅物直接SEE)</td></tr>
+    <tr><td>成品總特定間接碳排 (SEE_indirect, actual)</td><td><strong>${m.seeIndirectActual.toFixed(6)}</strong></td><td>tCO2e/t</td><td>廠內電力 + Σ(m_i × 前驅物間接SEE)</td></tr>
+    <tr><td>加權免費配額 (SEFA_actual, ${state.simYear})</td><td><strong>${m.sefaActual.toFixed(4)}</strong></td><td>tCO2e/t</td><td>Col A (0.038 + ${m.primaryMi.toFixed(4)} × 1.364) × ${m.policy.cbamFactor}</td></tr>
+    <tr><td>歐盟官方預設值 (DV_gross, ${state.simYear})</td><td><strong>${m.seeDvGross.toFixed(4)}</strong></td><td>tCO2e/t</td><td>基底 ${m.dvBase} × (1 + ${(m.policy.markup*100).toFixed(0)}%) — (EU) 2026/1740</td></tr>
+  </table>
+  <table>
+    <tr><th>前驅物 / 委外工序</th><th>CN Code</th><th>供應商</th><th>投入量 (t)</th><th>m_i</th><th>SEE_dir</th><th>SEE_ind</th><th>查證狀態</th></tr>
+    ${m.precursorDetails.map(p=>`<tr><td>${p.name}</td><td>${p.cnCode}</td><td>${p.supplier}</td><td>${p.consumedTonnes.toLocaleString()}</td><td>${p.mi.toFixed(4)}</td><td>${p.seeDirect}</td><td>${p.seeIndirect}</td><td>${p.verifiedStatus}</td></tr>`).join("")}
+  </table>
+
+  <h2>第四章、數據品質內控、稽核疑慮揭露與佐證引用清單 (QC, Discrepancies & Evidence)</h2>
+  <p><strong>內控與四眼原則：</strong> ${c.qaMethod} ｜ <strong>數據不確定度：</strong> ${c.uncertaintyPct} ｜ <strong>文件保存年限：</strong> ${c.retentionYears}</p>
+  <table>
+    <tr><th>佐證編號</th><th>佐證文件與法源名稱</th><th>發行單位</th><th>引用數據與條文範圍</th></tr>
+    ${c.evidences.map(ev=>`<tr><td>${ev.code}</td><td>${ev.doc}</td><td>${ev.issuer}</td><td>${ev.scope}</td></tr>`).join("")}
+  </table>
+  <table>
+    <tr><th>稽核議題 / 差異揭露</th><th>處理與說明</th><th>佐證來源</th></tr>
+    ${c.auditDiscrepancies.map(d=>`<tr><td>${d.title}</td><td>${d.detail}<br/><em>影響：${d.impact}</em></td><td>${d.evidenceRef}</td></tr>`).join("")}
+  </table>
+
+  <h2>第五章、權責簽核欄 (Sign-Off & Verification Approval)</h2>
+  <table>
+    <tr><th>編製單位 (ESG / 永續組)</th><th>覆核主管 (Four-Eyes Review)</th><th>管理代表 / 營運者授權簽署</th></tr>
+    <tr><td style="height:48px;">簽名 / 日期：</td><td>簽名 / 日期：</td><td>${c.operatorName}<br/>簽名 / 日期：</td></tr>
+  </table>
+</body></html>`;
+      triggerDownload(`${c.id}_CBAM_${docType.toUpperCase()}_Audit_Report.doc`, html, "application/msword;charset=utf-8");
+      notify(`已下載 ${c.nameZh} 稽核用 ${docType.toUpperCase()} 正式文件 (.doc)`);
+    }
+
+    // Export 4: Summary CSV (UTF-8 BOM)
+    function downloadSummaryCSV() {
+      const c = getCurrentCompany();
+      const m = computeMetrics(c, state.simYear);
+      const rows = [
+        ["Company", "Year", "CN_Code", "Country", "Output_t", "Export_EU_t", "Actual_SEE_Direct", "Actual_SEE_Indirect", "Actual_BM_ColA", "Actual_SEFA", "Actual_Net_SEE", "EU_DV_Base", "EU_DV_Gross", "DV_SEFA", "DV_Net_SEE", "Savings_EUR"],
+        ...c.cnCodes.map(cn => {
+          const dvBase = (EU_DEFAULT_VALUES[c.country]?.[cn.code]?.dv) || m.dvBase;
+          const dvGross = dvBase * (1 + m.policy.markup);
+          const dvNet = Math.max(0, dvGross - m.sefaDv);
+          const sav = (dvNet * state.carbonPriceEur - m.netTaxableActual * Math.max(0, state.carbonPriceEur - state.twCarbonFeeOffsetEur)) * m.qExport;
+          return [c.nameEn, state.simYear, cn.code, c.country, m.qProd, m.qExport, m.seeDirectActual.toFixed(6), m.seeIndirectActual.toFixed(6), m.bmWeightedActual.toFixed(4), m.sefaActual.toFixed(4), m.netTaxableActual.toFixed(4), dvBase, dvGross.toFixed(4), m.sefaDv.toFixed(4), dvNet.toFixed(4), Math.round(sav)];
+        })
+      ];
+      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      triggerDownload(`${c.id}_CBAM_${state.simYear}_Summary.csv`, csv, "text/csv;charset=utf-8");
+      notify(`已匯出 ${c.nameZh} 產品碳強度與預設值比較表 (.csv)`);
+    }
+
+    // Export 5: JSON Config Snapshot (2025 -> 2026 reuse)
+    function downloadJSONConfig() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        schemaVersion: "HengYao-CBAM-2026.1",
+        globalParams: { simYear: state.simYear, carbonPriceEur: state.carbonPriceEur, fxRateTwd: state.fxRateTwd, twCarbonFeeOffsetEur: state.twCarbonFeeOffsetEur },
+        companies: state.companies
+      };
+      triggerDownload(`HengYao_Group_CBAM_Config_${state.simYear}.json`, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+      notify("已匯出集團完整 JSON 設定檔（供 2026 年度增修匯入使用）");
+    }
+
+    function importJSONConfig(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.companies) && parsed.companies.length > 0) {
+            state.companies = parsed.companies;
+            state.selectedId = parsed.companies[0].id;
+            if (parsed.globalParams) {
+              state.simYear = parsed.globalParams.simYear || 2026;
+              state.carbonPriceEur = parsed.globalParams.carbonPriceEur || 75;
+              state.fxRateTwd = parsed.globalParams.fxRateTwd || 35.15;
+            }
+            notify(`成功匯入 ${parsed.companies.length} 家公司設定檔！`);
+          } else {
+            notify("JSON 格式無效：找不到 companies 陣列");
+          }
+        } catch (err) {
+          notify("JSON 解析失敗：" + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Clone 2025 Template -> 2026 New Company / Annual Update
+    function cloneCompanyTo2026(sourceId, newNameZh, newNameEn, newCountry, newYear) {
+      const src = state.companies.find(c => c.id === sourceId) || getCurrentCompany();
+      const copy = JSON.parse(JSON.stringify(src));
+      const slug = (newNameEn || "new-sub").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 24);
+      copy.id = `${slug}-${newYear}-${Date.now().toString().slice(-4)}`;
+      copy.nameZh = newNameZh || `${src.nameZh} (${newYear} 增修版)`;
+      copy.nameEn = newNameEn || `${src.nameEn} (${newYear} Updated)`;
+      copy.country = newCountry || src.country;
+      copy.year = Number(newYear) || 2026;
+      copy.groupTag = `2026 套用增修 (基於 ${src.nameZh})`;
+      copy.templateLabel = `${copy.year} 增修版（套用自 ${src.nameZh} ${src.year} 範本）`;
+      copy.reportingStart = `${copy.year}-01-01`;
+      copy.reportingEnd = `${copy.year}-12-31`;
+      copy.mpRef = `${copy.id.toUpperCase()}-MP-${copy.year}`;
+      copy.mmdRef = `${copy.id.toUpperCase()}-MMD-${copy.year}`;
+      state.companies.push(copy);
+      state.selectedId = copy.id;
+      state.editMode = true;
+      state.showCloneModal = false;
+      notify(`已套用 ${src.nameZh} 範本建立「${copy.nameZh}」並開啟編輯模式！`);
+    }
+
+    // =========================================================================
+    // 6. SVG VISUALIZATIONS
+    // =========================================================================
+    function renderComparisonSVG(comp) {
+      const years = [2026, 2027, 2028];
+      const rows = years.map(y => ({ year: y, m: computeMetrics(comp, y) }));
+      const maxVal = Math.max(...rows.map(r => Math.max(r.m.seeDvGross, r.m.seeDirectActual)), 3.5);
+      const w = 520, h = 210, padL = 44, padB = 34, padT = 22, padR = 16;
+      const chartH = h - padT - padB;
+      const chartW = w - padL - padR;
+      const groupW = chartW / 3;
+
+      const yScale = v => padT + chartH - (v / maxVal) * chartH;
+
+      let bars = "";
+      rows.forEach((r, idx) => {
+        const cx = padL + idx * groupW + groupW / 2;
+        const bw = 38;
+        // Default Value stacked: SEFA_DV (bottom) + Net Taxable DV (top)
+        const dvTotalY = yScale(r.m.seeDvGross);
+        const dvSefaTop = yScale(r.m.sefaDv);
+        const dvNetH = Math.max(2, dvSefaTop - dvTotalY);
+        const dvSefaH = Math.max(2, (padT + chartH) - dvSefaTop);
+
+        // Actual Value stacked: SEFA_actual (bottom) + Net Taxable Actual (top)
+        const actTotalY = yScale(r.m.seeDirectActual);
+        const actSefaTop = yScale(r.m.sefaActual);
+        const actNetH = Math.max(2, actSefaTop - actTotalY);
+        const actSefaH = Math.max(2, (padT + chartH) - actSefaTop);
+
+        const xDv = cx - bw - 5;
+        const xAct = cx + 5;
+
+        bars += `
+          <!-- Year ${r.year} Default -->
+          <rect x="${xDv}" y="${dvSefaTop}" width="${bw}" height="${dvSefaH}" rx="2" fill="var(--border)" opacity="0.65" />
+          <rect x="${xDv}" y="${dvTotalY}" width="${bw}" height="${dvNetH}" rx="2" fill="var(--warning)" />
+          <text x="${xDv + bw/2}" y="${dvTotalY - 5}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">${r.m.netTaxableDv.toFixed(2)}</text>
+          <text x="${xDv + bw/2}" y="${h - 16}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">預設</text>
+
+          <!-- Year ${r.year} Actual -->
+          <rect x="${xAct}" y="${actSefaTop}" width="${bw}" height="${actSefaH}" rx="2" fill="var(--border)" opacity="0.65" />
+          <rect x="${xAct}" y="${actTotalY}" width="${bw}" height="${actNetH}" rx="2" fill="var(--primary)" />
+          <text x="${xAct + bw/2}" y="${actTotalY - 5}" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">${r.m.netTaxableActual.toFixed(2)}</text>
+          <text x="${xAct + bw/2}" y="${h - 16}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">實際</text>
+
+          <text x="${cx}" y="${h - 2}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">${r.year} 年</text>
+        `;
+      });
+
+      // Grid lines
+      let grid = "";
+      [0, maxVal * 0.5, maxVal].forEach(val => {
+        const yy = yScale(val);
+        grid += `
+          <line x1="${padL}" y1="${yy}" x2="${w - padR}" y2="${yy}" stroke="var(--border)" stroke-dasharray="3 3" />
+          <text x="${padL - 6}" y="${yy + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${val.toFixed(1)}</text>
+        `;
+      });
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto max-h-60" role="img" aria-label="2026-2028 淨應稅碳強度對比圖">
+          ${grid}
+          ${bars}
+        </svg>
+        <div class="flex flex-wrap items-center justify-center gap-4 text-xs text-[var(--muted-foreground)] pt-1">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:var(--warning)"></span>預設值淨應稅碳排 (Net DV)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:var(--primary)"></span>實際值淨應稅碳排 (Net Actual)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:var(--border)"></span>EU ETS 免費配額扣減 (SEFA)</span>
+        </div>
+      `;
+    }
+
+    function renderBreakdownBar(comp, m) {
+      const total = Math.max(0.0001, m.seeDirectActual);
+      const plantPct = (m.seDirectPlant / total) * 100;
+      const colors = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
+      const segments = [
+        { label: "廠內直接排放 (Scope 1)", val: m.seDirectPlant, pct: plantPct, color: "var(--chart-5)" },
+        ...m.precursorDetails.map((p, i) => ({
+          label: p.name.split("(")[0].trim(),
+          val: p.dContrib,
+          pct: (p.dContrib / total) * 100,
+          color: colors[i % colors.length]
+        }))
+      ];
+
+      return `
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs">
+            <span class="font-medium text-[var(--foreground)]">實際值直接碳排構成佔比 (SEE_direct = ${m.seeDirectActual.toFixed(4)} tCO2e/t)</span>
+            <span class="text-[var(--muted-foreground)]">上游前驅物通常占 80%+</span>
+          </div>
+          <div class="w-full h-4 rounded-full overflow-hidden flex bg-[var(--border)]">
+            ${segments.map(s => `<div style="width:${Math.max(1, s.pct).toFixed(1)}%; background:${s.color};" title="${s.label}: ${s.val.toFixed(4)} (${s.pct.toFixed(1)}%)"></div>`).join("")}
+          </div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+            ${segments.map(s => `
+              <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]">
+                <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${s.color}"></span>
+                <span>${s.label}:</span>
+                <strong class="text-[var(--foreground)] tabular-nums">${s.val.toFixed(4)}</strong>
+                <span>(${s.pct.toFixed(1)}%)</span>
+              </span>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. TAB VIEWS
+    // =========================================================================
+    function renderCalcTab(comp, m) {
+      return `
+        <div class="space-y-5">
+          <!-- Global Simulation Controls -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+              <div>
+                <h2 class="text-sm font-semibold text-[var(--foreground)]">2026–2028 動態法規參數與出口情境設定</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">法源依據：(EU) 2026/1740 預設值加成率 (+10%/+20%/+30%)、(EU) 2025/2620 標竿與 CBAM_y (97.5%/95%/90%)</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleEditMode()" class="px-3 py-1.5 rounded-lg text-xs font-medium border ${state.editMode ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--content)]'}">
+                  ${state.editMode ? "完成參數編修" : "編修活動數據 (2026 增修)"}
+                </button>
+                <button onclick="resetTo2025()" class="px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                  還原初始範本
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 text-xs">
+              <label class="block space-y-1">
+                <span class="text-[var(--muted-foreground)]">試算申報年度 (Year)</span>
+                <select onchange="setGlobal('simYear', Number(this.value))" class="w-full rounded-lg px-2.5 py-1.5 text-xs">
+                  <option value="2026" ${state.simYear === 2026 ? "selected" : ""}>2026 (CBAM_y 97.5% / 加成 +10%)</option>
+                  <option value="2027" ${state.simYear === 2027 ? "selected" : ""}>2027 (CBAM_y 95.0% / 加成 +20%)</option>
+                  <option value="2028" ${state.simYear === 2028 ? "selected" : ""}>2028 (CBAM_y 90.0% / 加成 +30%)</option>
+                </select>
+              </label>
+              <label class="block space-y-1">
+                <span class="text-[var(--muted-foreground)]">輸歐 CBAM 產品出口量 (公噸 t)</span>
+                <input type="number" step="10" min="0" value="${comp.exportEuTonnes}" oninput="updateCompanyField('exportEuTonnes', Number(this.value))" class="w-full rounded-lg px-2.5 py-1.5 text-xs tabular-nums" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-[var(--muted-foreground)]">歐盟 CBAM 憑證單價 (€/tCO2e)</span>
+                <input type="number" step="1" min="0" value="${state.carbonPriceEur}" oninput="setGlobal('carbonPriceEur', Number(this.value))" class="w-full rounded-lg px-2.5 py-1.5 text-xs tabular-nums" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-[var(--muted-foreground)]">歐元匯率 / 台灣碳費抵扣 (€/t)</span>
+                <div class="flex gap-2">
+                  <input type="number" step="0.05" value="${state.fxRateTwd}" oninput="setGlobal('fxRateTwd', Number(this.value))" class="w-1/2 rounded-lg px-2 py-1.5 text-xs tabular-nums" title="EUR/TWD" />
+                  <input type="number" step="0.5" min="0" value="${state.twCarbonFeeOffsetEur}" oninput="setGlobal('twCarbonFeeOffsetEur', Number(this.value))" class="w-1/2 rounded-lg px-2 py-1.5 text-xs tabular-nums" title="已付有效碳價扣抵 EUR/t" />
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Dual-Track Side-by-Side Comparison -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Left: Actual Path -->
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+              <div class="flex items-start justify-between gap-2 border-b border-[var(--border)] pb-3">
+                <div>
+                  <span class="text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">路徑一：實際值申報計算 (Actual Values)</span>
+                  <h3 class="text-base font-bold text-[var(--foreground)] mt-0.5">實測碳排強度 + Column A 疊加標竿</h3>
+                </div>
+                <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--content)] text-[var(--primary)] border border-[var(--border)] tabular-nums">
+                  m_i = ${m.primaryMi.toFixed(4)}
+                </span>
+              </div>
+
+              <!-- Editable Activity Data Block -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                  <div class="text-[var(--muted-foreground)]">廠內成品總產量 (t)</div>
+                  ${state.editMode
+                    ? `<input type="number" step="1" value="${comp.totalOutputTonnes}" oninput="updateCompanyField('totalOutputTonnes', Number(this.value))" class="w-full mt-1 rounded px-2 py-1 text-xs tabular-nums font-bold" />`
+                    : `<div class="text-sm font-bold text-[var(--foreground)] mt-0.5 tabular-nums">${m.qProd.toLocaleString()} t</div>`}
+                </div>
+                <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                  <div class="text-[var(--muted-foreground)]">廠內直接排放 (tCO2e)</div>
+                  ${state.editMode
+                    ? `<input type="number" step="0.01" value="${comp.directEmissionsTotal}" oninput="updateCompanyField('directEmissionsTotal', Number(this.value))" class="w-full mt-1 rounded px-2 py-1 text-xs tabular-nums font-bold" />`
+                    : `<div class="text-sm font-bold text-[var(--foreground)] mt-0.5 tabular-nums">${comp.directEmissionsTotal.toLocaleString()}</div>`}
+                </div>
+                <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                  <div class="text-[var(--muted-foreground)]">廠內外購電力 (MWh)</div>
+                  ${state.editMode
+                    ? `<input type="number" step="1" value="${comp.electricityMWh}" oninput="updateCompanyField('electricityMWh', Number(this.value))" class="w-full mt-1 rounded px-2 py-1 text-xs tabular-nums font-bold" />`
+                    : `<div class="text-sm font-bold text-[var(--foreground)] mt-0.5 tabular-nums">${comp.electricityMWh.toLocaleString()}</div>`}
+                </div>
+              </div>
+
+              <!-- Precursors Table -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-[var(--foreground)]">上游前驅物與委外工序歸屬 (Precursors)</span>
+                  ${state.editMode ? `<button onclick="addPrecursor()" class="text-[var(--primary)] font-medium hover:underline">+ 新增前驅物</button>` : ""}
+                </div>
+                <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
+                  <table class="w-full text-xs">
+                    <thead class="bg-[var(--content)] text-[var(--muted-foreground)]">
+                      <tr>
+                        <th class="text-left p-2">前驅物/工序</th>
+                        <th class="text-right p-2">投入(t)</th>
+                        <th class="text-right p-2">m_i</th>
+                        <th class="text-right p-2">SEE_dir</th>
+                        <th class="text-right p-2">歸屬貢獻</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[var(--border)]">
+                      ${m.precursorDetails.map((p, idx) => `
+                        <tr>
+                          <td class="p-2">
+                            <div class="font-medium text-[var(--foreground)]">${p.name}</div>
+                            <div class="text-[var(--muted-foreground)]">CN ${p.cnCode} · ${p.supplier}</div>
+                          </td>
+                          <td class="p-2 text-right tabular-nums">
+                            ${state.editMode ? `<input type="number" value="${p.consumedTonnes}" oninput="updatePrecursor(${idx}, 'consumedTonnes', Number(this.value))" class="w-20 rounded px-1.5 py-0.5 text-right text-xs" />` : p.consumedTonnes.toLocaleString()}
+                          </td>
+                          <td class="p-2 text-right tabular-nums text-[var(--muted-foreground)]">${p.mi.toFixed(4)}</td>
+                          <td class="p-2 text-right tabular-nums">
+                            ${state.editMode ? `<input type="number" step="0.001" value="${p.seeDirect}" oninput="updatePrecursor(${idx}, 'seeDirect', Number(this.value))" class="w-16 rounded px-1.5 py-0.5 text-right text-xs" />` : p.seeDirect.toFixed(3)}
+                          </td>
+                          <td class="p-2 text-right tabular-nums font-semibold text-[var(--foreground)]">${p.dContrib.toFixed(4)}</td>
+                        </tr>
+                      `).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Step-by-step Actual Formula Readout -->
+              <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3 space-y-1.5 text-xs">
+                <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">成品實際直接碳排 (SEE_direct, actual)</span><span class="font-bold tabular-nums">${m.seeDirectActual.toFixed(4)} tCO2e/t</span></div>
+                <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">成品實際間接碳排 (SEE_indirect — 僅申報免繳證)</span><span class="tabular-nums">${m.seeIndirectActual.toFixed(4)} tCO2e/t</span></div>
+                <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Column A 疊加標竿 (0.038 + ${m.primaryMi.toFixed(4)}×1.364)</span><span class="tabular-nums">${m.bmWeightedActual.toFixed(4)} tCO2e/t</span></div>
+                <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">免費配額扣減 SEFA_actual (${state.simYear}: ${(m.policy.cbamFactor*100).toFixed(1)}%)</span><span class="tabular-nums text-[var(--success)]">- ${m.sefaActual.toFixed(4)} tCO2e/t</span></div>
+                <div class="flex justify-between pt-1.5 border-t border-[var(--border)] text-sm font-bold">
+                  <span>淨應課稅碳排強度 (Net Taxable SEE)</span>
+                  <span class="text-[var(--primary)] tabular-nums">${m.netTaxableActual.toFixed(4)} tCO2e/t</span>
+                </div>
+                <div class="flex justify-between text-xs pt-1">
+                  <span class="text-[var(--muted-foreground)]">應繳憑證 (${m.qExport.toLocaleString()} t) / 費用預估</span>
+                  <span class="font-bold tabular-nums">${Math.round(m.actualCerts).toLocaleString()} 張 · €${Math.round(m.actualCostEur).toLocaleString()}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: EU Default Path -->
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+              <div class="flex items-start justify-between gap-2 border-b border-[var(--border)] pb-3">
+                <div>
+                  <span class="text-xs font-semibold uppercase tracking-wide text-[var(--warning)]">路徑二：歐盟官方預設值計算 (EU Default Values)</span>
+                  <h3 class="text-base font-bold text-[var(--foreground)] mt-0.5">(EU) 2026/1740 基底值 + 逐年懲罰加成</h3>
+                </div>
+                <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--content)] text-[var(--warning)] border border-[var(--border)]">
+                  ${comp.country} · +${(m.policy.markup*100).toFixed(0)}%
+                </span>
+              </div>
+
+              <!-- CN Code Selector for Default Lookup -->
+              <div class="space-y-2 text-xs">
+                <label class="block space-y-1">
+                  <span class="font-medium text-[var(--muted-foreground)]">選擇比對之 8 碼 CN Code（自動查表 EU 2026/1740）</span>
+                  <select onchange="updateCompanyField('primaryCnCode', this.value)" class="w-full rounded-lg px-2.5 py-1.5 text-xs">
+                    ${Object.entries(EU_DEFAULT_VALUES[comp.country] || EU_DEFAULT_VALUES.TW).map(([code, info]) => `
+                      <option value="${code}" ${comp.primaryCnCode === code ? "selected" : ""}>CN ${code} (${comp.country}) — 基底預設值 ${info.dv} tCO2e/t | ${info.desc}</option>
+                    `).join("")}
+                  </select>
+                </label>
+              </div>
+
+              <!-- Visual 3-year SVG chart -->
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-xs font-semibold text-[var(--foreground)] mb-1">2026–2028 淨應稅碳排強度對比 (tCO2e/t)</div>
+                ${renderComparisonSVG(comp)}
+              </div>
+
+              <!-- Step-by-step Default Formula Readout -->
+              <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3 space-y-1.5 text-xs">
+                <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">基底預設值 DV_base (${comp.country} / CN ${comp.primaryCnCode})</span><span class="tabular-nums">${m.dvBase.toFixed(4)} tCO2e/t</span></div>
+                <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">加成後毛預設強度 SEE_DV (${state.simYear} +${(m.policy.markup*100).toFixed(0)}%)</span><span class="font-bold tabular-nums">${m.seeDvGross.toFixed(4)} tCO2e/t</span></div>
+                <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Column B 綜合標竿基準值 (Route C)</span><span class="tabular-nums">${EU_BENCHMARKS.defaultComposite.toFixed(4)} tCO2e/t</span></div>
+                <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">預設路徑免費配額 SEFA_DV (${state.simYear})</span><span class="tabular-nums text-[var(--success)]">- ${m.sefaDv.toFixed(4)} tCO2e/t</span></div>
+                <div class="flex justify-between pt-1.5 border-t border-[var(--border)] text-sm font-bold">
+                  <span>淨應課稅碳排強度 (Net Taxable DV)</span>
+                  <span class="text-[var(--warning)] tabular-nums">${m.netTaxableDv.toFixed(4)} tCO2e/t</span>
+                </div>
+                <div class="flex justify-between text-xs pt-1">
+                  <span class="text-[var(--muted-foreground)]">應繳憑證 (${m.qExport.toLocaleString()} t) / 費用預估</span>
+                  <span class="font-bold tabular-nums">${Math.round(m.dvCerts).toLocaleString()} 張 · €${Math.round(m.dvCostEur).toLocaleString()}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Carbon Composition & 2026-2028 Multi-Year Table -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+            ${renderBreakdownBar(comp, m)}
+            <div class="pt-3 border-t border-[var(--border)]">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-sm font-semibold text-[var(--foreground)]">2026–2028 三年期財務衝擊與實際值節省效益試算表</h3>
+                <button onclick="downloadSummaryCSV()" class="px-3 py-1 rounded-lg text-xs font-medium border border-[var(--border)] hover:bg-[var(--content)]">下載 CSV 試算表</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs">
+                  <thead class="bg-[var(--content)] text-[var(--muted-foreground)]">
+                    <tr>
+                      <th class="p-2 text-left">申報年度</th>
+                      <th class="p-2 text-right">CBAM_y / 加成</th>
+                      <th class="p-2 text-right">實測淨強度</th>
+                      <th class="p-2 text-right">預設淨強度</th>
+                      <th class="p-2 text-right">實測費用 (EUR)</th>
+                      <th class="p-2 text-right">預設費用 (EUR)</th>
+                      <th class="p-2 text-right">實際值年省 (EUR)</th>
+                      <th class="p-2 text-right">折合台幣 (NT$)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[var(--border)]">
+                    ${[2026, 2027, 2028].map(yr => {
+                      const my = computeMetrics(comp, yr);
+                      return `
+                        <tr class="${yr === state.simYear ? 'bg-[var(--content)] font-semibold' : ''}">
+                          <td class="p-2">${yr} 年 ${yr === state.simYear ? '（目前檢視）' : ''}</td>
+                          <td class="p-2 text-right tabular-nums">${(my.policy.cbamFactor*100).toFixed(1)}% / +${(my.policy.markup*100).toFixed(0)}%</td>
+                          <td class="p-2 text-right tabular-nums text-[var(--primary)]">${my.netTaxableActual.toFixed(4)}</td>
+                          <td class="p-2 text-right tabular-nums text-[var(--warning)]">${my.netTaxableDv.toFixed(4)}</td>
+                          <td class="p-2 text-right tabular-nums">€${Math.round(my.actualCostEur).toLocaleString()}</td>
+                          <td class="p-2 text-right tabular-nums">€${Math.round(my.dvCostEur).toLocaleString()}</td>
+                          <td class="p-2 text-right tabular-nums text-[var(--success)] font-bold">€${Math.round(my.savingsEur).toLocaleString()} (${my.savingsPct.toFixed(1)}%)</td>
+                          <td class="p-2 text-right tabular-nums text-[var(--success)]">NT$${Math.round(my.savingsTwd).toLocaleString()}</td>
+                        </tr>
+                      `;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMPTab(comp, m) {
+      const doneCount = comp.readinessChecklist.filter(x => x.done).length;
+      const pct = Math.round((doneCount / Math.max(1, comp.readinessChecklist.length)) * 100);
+      return `
+        <div class="space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-[var(--foreground)]">CBAM 監測計畫 (Monitoring Plan, MP) — 歐盟 Annex II A.5 稽核結構</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">文件編號：${comp.mpRef} · 依 2026 正式期查證指南，非歐盟設施 MP 由第三方查證機構 (如 TÜV) 於年度查證時直接審查合規性。</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="downloadMPWorkbook()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+                下載 MP 稽核多頁 Excel (.xls)
+              </button>
+              <button onclick="downloadAuditDoc('mp')" class="px-3.5 py-2 rounded-lg text-xs font-medium border border-[var(--border)] hover:bg-[var(--content)]">
+                下載 MP 正式文件 (.doc)
+              </button>
+            </div>
+          </div>
+
+          <!-- A & B: Installation & CN Codes -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+              <h3 class="text-sm font-semibold text-[var(--foreground)] border-b border-[var(--border)] pb-2">A. 設施與系統邊界識別 (A_INSTALLATION)</h3>
+              <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                <div><dt class="text-[var(--muted-foreground)]">法定名稱 (Operator)</dt><dd class="font-medium">${comp.nameZh} (${comp.nameEn})</dd></div>
+                <div><dt class="text-[var(--muted-foreground)]">NACE / UNLOCODE</dt><dd class="font-medium">${comp.naceCode} | ${comp.unlocode}</dd></div>
+                <div class="sm:col-span-2"><dt class="text-[var(--muted-foreground)]">設施地址與經緯度</dt><dd class="font-medium">${comp.addressZh}<br/>Lat ${comp.lat}° N, Long ${comp.lon}° E</dd></div>
+                <div class="sm:col-span-2"><dt class="text-[var(--muted-foreground)]">工廠登記與轄區範圍</dt><dd class="font-medium">${comp.regIds}</dd></div>
+              </dl>
+              <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
+                <table class="w-full text-xs">
+                  <thead class="bg-[var(--content)] text-[var(--muted-foreground)]">
+                    <tr><th class="p-2 text-left">廠區代碼</th><th class="p-2 text-left">地址與製程</th><th class="p-2 text-left">邊界狀態</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-[var(--border)]">
+                    ${comp.sites.map(s => `
+                      <tr>
+                        <td class="p-2 font-medium whitespace-nowrap">${s.zone}</td>
+                        <td class="p-2"><div>${s.addr}</div><div class="text-[var(--muted-foreground)]">${s.process}</div></td>
+                        <td class="p-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${s.status}</span></td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+              <h3 class="text-sm font-semibold text-[var(--foreground)] border-b border-[var(--border)] pb-2">B & K. 納管 CN Codes 與第三方查證就緒檢核 (${pct}%)</h3>
+              <div class="flex flex-wrap gap-1.5">
+                ${comp.cnCodes.map(cn => `<span class="px-2 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--content)] tabular-nums" title="${cn.desc}">CN ${cn.code}</span>`).join("")}
+              </div>
+              <div class="space-y-2 pt-1">
+                ${comp.readinessChecklist.map((r, i) => `
+                  <label class="flex items-start gap-2.5 p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] cursor-pointer text-xs">
+                    <input type="checkbox" ${r.done ? "checked" : ""} onchange="toggleChecklist(${i})" class="mt-0.5 accent-[var(--primary)]" />
+                    <div class="flex-1 min-w-0">
+                      <div class="font-medium text-[var(--foreground)]">${r.id}. ${r.item}</div>
+                      <div class="text-[var(--muted-foreground)]">權責：${r.owner} · ${r.note}</div>
+                    </div>
+                  </label>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+
+          <!-- C: Process Map -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <h3 class="text-sm font-semibold text-[var(--foreground)]">C. 扣件製程地圖與委外邊界分工 (C_PROCESS_MAP)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs">
+                <thead class="bg-[var(--content)] text-[var(--muted-foreground)]">
+                  <tr>
+                    <th class="p-2 text-left">製程步驟</th>
+                    <th class="p-2 text-left">廠內 / 委外</th>
+                    <th class="p-2 text-left">投入與產出</th>
+                    <th class="p-2 text-left">能源與排放源</th>
+                    <th class="p-2 text-left">權責與稽核佐證</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)]">
+                  ${comp.processSteps.map(p => `
+                    <tr>
+                      <td class="p-2 font-semibold whitespace-nowrap">${p.step}</td>
+                      <td class="p-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">${p.mode}</span></td>
+                      <td class="p-2">${p.input} → ${p.output}</td>
+                      <td class="p-2 text-[var(--muted-foreground)]">${p.energy}</td>
+                      <td class="p-2">${p.owner} · <span class="text-[var(--muted-foreground)]">${p.evidence}</span></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- J: EU Annex II A.5 17 items -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <h3 class="text-sm font-semibold text-[var(--foreground)]">J. 歐盟 (EU) 2025/2547 Annex II A.5 監測計畫 17 項強制要件對照表</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+              ${ANNEX_II_A5_ITEMS.map(item => `
+                <div class="flex items-center justify-between gap-2 p-2 rounded-lg border border-[var(--border)] bg-[var(--content)]">
+                  <div class="min-w-0">
+                    <span class="font-bold text-[var(--primary)] mr-1">#${item.id}</span>
+                    <span class="font-medium text-[var(--foreground)]">${item.topic}</span>
+                    <div class="text-[var(--muted-foreground)] truncate">引用：${item.ref}</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded border border-[var(--border)] text-xs whitespace-nowrap">${item.app}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMMDTab(comp, m) {
+      const en = state.mmdLang === "en";
+      return `
+        <div class="space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-[var(--foreground)]">${en ? "Monitoring Methodology Document (MMD) — Audit View" : "CBAM 溫室氣體監測文件 (MMD) — 五章節稽核可視化"}</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">${en ? `Doc Ref: ${comp.mmdRef} | Reporting Period: ${comp.reportingStart} to ${comp.reportingEnd}` : `文件編號：${comp.mmdRef} · 含活動數據、物料損耗質量平衡、內控四眼原則與稽核疑慮揭露`}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-lg border border-[var(--border)] overflow-hidden text-xs">
+                <button onclick="setGlobal('mmdLang', 'zh')" class="px-3 py-1.5 ${!en ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--background)]'}">繁體中文</button>
+                <button onclick="setGlobal('mmdLang', 'en')" class="px-3 py-1.5 ${en ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--background)]'}">English (EU Official)</button>
+              </div>
+              <button onclick="downloadAuditDoc('mmd')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+                下載 MMD 正式文件 (.doc)
+              </button>
+              <button onclick="window.print()" class="px-3 py-2 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--content)]">
+                列印 / 存為 PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Chapter 1 & 2: Activity Data & Emission Sources -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-[var(--foreground)]">${en ? "Chapter 1–2: Installation Boundary, Activity Data & Excluded Sources" : "第一～二章：設施文件管制、廠內活動數據與排放源邊界"}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">${en ? "Document Governance & Retention" : "版本控制與保存期限"}</div>
+                <div class="font-bold mt-1">${comp.mmdRef}</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">${en ? "Retention: 15 yrs (Min EU 6 yrs)" : `紀錄保存：${comp.retentionYears}`}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">${en ? "Quality Assurance & Uncertainty" : "內控與數據不確定度"}</div>
+                <div class="font-bold mt-1">${comp.qaMethod}</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">${en ? "Uncertainty" : "不確定度評估"}：${comp.uncertaintyPct}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">${en ? "Reasonable Assurance Verifier" : "第三方查證依據"}</div>
+                <div class="font-bold mt-1 truncate" title="${comp.verifier}">${comp.verifier}</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">${en ? "Materiality threshold: 5%" : "重大性錯報門檻：5%"}</div>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
+              <table class="w-full text-xs">
+                <thead class="bg-[var(--content)] text-[var(--muted-foreground)]">
+                  <tr>
+                    <th class="p-2 text-left">${en ? "ID" : "源流編號"}</th>
+                    <th class="p-2 text-left">${en ? "Source / Equipment" : "排放設備 / 源流"}</th>
+                    <th class="p-2 text-left">${en ? "Scope / Fuel" : "類別 / 燃料"}</th>
+                    <th class="p-2 text-left">${en ? "Metering & Evidence" : "計量工具與佐證"}</th>
+                    <th class="p-2 text-left">${en ? "Activity Value" : "盤查實績與排除說明"}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)]">
+                  ${comp.emissionSources.map(es => `
+                    <tr>
+                      <td class="p-2 font-mono">${es.id}</td>
+                      <td class="p-2 font-medium">${es.equip}</td>
+                      <td class="p-2">${es.type} · ${es.fuel}</td>
+                      <td class="p-2 text-[var(--muted-foreground)]">${es.meter} (${es.freq})</td>
+                      <td class="p-2 font-semibold tabular-nums">${es.valueText}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Chapter 3 & 4: Mass Balance & Precursor Weighting -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-[var(--foreground)]">${en ? "Chapter 3–4: Mass Balance (m_i) & Precursor Allocation" : "第三～四章：物料損耗質量平衡 (Mass Balance) 與前驅物加權"}</h3>
+            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs space-y-1">
+              <div class="font-semibold text-[var(--foreground)]">${en ? "Mass Balance Equation" : "物料平衡與分母計算公式"}：Q_prod = O_out − O_in − S_beg + S_end ｜ m_i = Q_precursor / Q_prod</div>
+              <div class="text-[var(--muted-foreground)]">${comp.massBalanceNote}</div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-lg border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">${en ? "In-house SE (direct)" : "廠內直接排放強度"}</div>
+                <div class="text-lg font-bold tabular-nums mt-0.5">${m.seDirectPlant.toFixed(5)} <span class="text-xs font-normal">tCO2e/t</span></div>
+              </div>
+              <div class="p-3 rounded-lg border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">${en ? "In-house SE (indirect)" : "廠內間接用電強度"}</div>
+                <div class="text-lg font-bold tabular-nums mt-0.5">${m.seIndirectPlant.toFixed(5)} <span class="text-xs font-normal">tCO2e/t</span></div>
+              </div>
+              <div class="p-3 rounded-lg border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">${en ? "Total Embedded SEE (direct / indirect)" : "成品總特定隱含碳排 (直接 / 間接)"}</div>
+                <div class="text-lg font-bold tabular-nums text-[var(--primary)] mt-0.5">${m.seeDirectActual.toFixed(4)} / ${m.seeIndirectActual.toFixed(4)}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chapter 5: Audit Discrepancies & Resolution Log -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-[var(--foreground)]">${en ? "Chapter 5: Critical Audit Discrepancies & Resolution Log" : "第五章：第三方稽核關鍵疑慮與合規處置紀錄 (Audit Discrepancies)"}</h3>
+            <div class="space-y-2.5">
+              ${comp.auditDiscrepancies.map(d => {
+                const badge = d.severity === "resolved"
+                  ? `<span class="px-2 py-0.5 rounded text-xs font-medium text-[var(--success)] border border-[var(--border)] bg-[var(--background)]">已化解 / Resolved</span>`
+                  : d.severity === "critical"
+                  ? `<span class="px-2 py-0.5 rounded text-xs font-medium text-[var(--error)] border border-[var(--border)] bg-[var(--background)]">高風險預警 / Critical</span>`
+                  : `<span class="px-2 py-0.5 rounded text-xs font-medium text-[var(--warning)] border border-[var(--border)] bg-[var(--background)]">待補證追蹤 / Open</span>`;
+                return `
+                  <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="font-bold text-[var(--foreground)]">${d.title}</span>
+                      ${badge}
+                    </div>
+                    <p class="text-[var(--muted-foreground)] leading-relaxed">${d.detail}</p>
+                    <div class="flex flex-wrap justify-between gap-2 pt-1 text-[var(--foreground)]">
+                      <span><strong>合規影響：</strong>${d.impact}</span>
+                      <span class="text-[var(--muted-foreground)]">佐證出處：${d.evidenceRef}</span>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCommTab(comp, m) {
+      const subTabs = [
+        { id: "Summary_Communication", label: "Summary_Communication" },
+        { id: "Summary_Products", label: "Summary_Products (CN Codes)" },
+        { id: "D_Processes", label: "D_Processes (產量與排放)" },
+        { id: "E_PurchPrec", label: "E_PurchPrec (前驅物)" },
+        { id: "EFDA_Mapping", label: "EFDA v02.10 欄位對照" }
+      ];
+
+      let bodyHtml = "";
+      if (state.commSubTab === "Summary_Communication") {
+        bodyHtml = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+            <div class="border border-[var(--border)] rounded-lg overflow-hidden">
+              <div class="bg-[var(--content)] px-3 py-2 font-bold border-b border-[var(--border)]">1.0 Installation Details (設施基本資料)</div>
+              <table class="w-full">
+                <tbody class="divide-y divide-[var(--border)]">
+                  <tr><td class="p-2 text-[var(--muted-foreground)] w-2/5">Name of the installation</td><td class="p-2 font-semibold">${comp.nameEn}</td></tr>
+                  <tr><td class="p-2 text-[var(--muted-foreground)]">Street, Number</td><td class="p-2">${comp.addressEn}</td></tr>
+                  <tr><td class="p-2 text-[var(--muted-foreground)]">Economic activity (NACE)</td><td class="p-2">${comp.naceCode}</td></tr>
+                  <tr><td class="p-2 text-[var(--muted-foreground)]">Country / UNLOCODE</td><td class="p-2">${comp.country} / ${comp.unlocode}</td></tr>
+                  <tr><td class="p-2 text-[var(--muted-foreground)]">Coordinates (Lat / Long)</td><td class="p-2 tabular-nums">${comp.lat}, ${comp.lon}</td></tr>
+                  <tr><td class="p-2 text-[var(--muted-foreground)]">Reporting period</td><td class="p-2 tabular-nums">${comp.reportingStart} – ${comp.reportingEnd}</td></tr>
+                  <tr><td class="p-2 text-[var(--muted-foreground)]">Contact / Operator</td><td class="p-2">${comp.contactPerson} (${comp.contactEmail})</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="border border-[var(--border)] rounded-lg overflow-hidden">
+              <div class="bg-[var(--content)] px-3 py-2 font-bold border-b border-[var(--border)]">2.0 GHG Balance & Process Summary (Summary_Processes)</div>
+              <table class="w-full">
+                <tbody class="divide-y divide-[var(--border)]">
+                  <tr><td class="p-2 text-[var(--muted-foreground)] w-1/2">Production Process (P1)</td><td class="p-2 font-semibold">Fasteners (Iron or steel products)</td></tr>
+                  <tr><td class="p-2 text-[var(--muted-foreground)]">Activity Level (Q_prod)</td><td class="p-2 font-semibold tabular-nums">${m.qProd.toLocaleString()} t</td></tr>
+                  <tr><td class="p-2 text-[var(--muted-foreground)]">SE (direct) — In-house</td><td class="p-2 tabular-nums">${m.seDirectPlant.toFixed(8)} tCO2e/t</td></tr>
+                  <tr><td class="p-2 text-[var(--muted-foreground)]">SE (indirect) — In-house</td><td class="p-2 tabular-nums">${m.seIndirectPlant.toFixed(8)} tCO2e/t</td></tr>
+                  <tr><td class="p-2 text-[var(--muted-foreground)]">Electricity consumed (specific)</td><td class="p-2 tabular-nums">${m.secElecPlant.toFixed(6)} MWh/t (EF: ${comp.gridEF})</td></tr>
+                  <tr><td class="p-2 text-[var(--muted-foreground)] font-semibold">SEE (direct) — Final Product</td><td class="p-2 font-bold text-[var(--primary)] tabular-nums">${m.seeDirectActual.toFixed(8)} tCO2e/t</td></tr>
+                  <tr><td class="p-2 text-[var(--muted-foreground)] font-semibold">SEE (indirect) — Final Product</td><td class="p-2 font-bold tabular-nums">${m.seeIndirectActual.toFixed(8)} tCO2e/t</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.commSubTab === "Summary_Products") {
+        bodyHtml = `
+          <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
+            <table class="w-full text-xs">
+              <thead class="bg-[var(--content)] text-[var(--muted-foreground)]">
+                <tr>
+                  <th class="p-2 text-left">#</th>
+                  <th class="p-2 text-left">Production Process</th>
+                  <th class="p-2 text-left">CN Code</th>
+                  <th class="p-2 text-left">CN Name</th>
+                  <th class="p-2 text-right">SEE (direct)</th>
+                  <th class="p-2 text-right">SEE (indirect)</th>
+                  <th class="p-2 text-right">EU DV Base (${comp.country})</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)]">
+                ${comp.cnCodes.map((cn, idx) => {
+                  const dv = (EU_DEFAULT_VALUES[comp.country]?.[cn.code]?.dv) || m.dvBase;
+                  return `
+                    <tr>
+                      <td class="p-2">${idx + 1}</td>
+                      <td class="p-2">Fasteners</td>
+                      <td class="p-2 font-mono font-bold">${cn.code}</td>
+                      <td class="p-2">${cn.desc}</td>
+                      <td class="p-2 text-right font-bold text-[var(--primary)] tabular-nums">${m.seeDirectActual.toFixed(8)}</td>
+                      <td class="p-2 text-right tabular-nums">${m.seeIndirectActual.toFixed(8)}</td>
+                      <td class="p-2 text-right text-[var(--warning)] tabular-nums">${dv.toFixed(3)}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (state.commSubTab === "D_Processes") {
+        bodyHtml = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2">
+              <div class="font-bold">D.1(a)–(b) Production Levels (Fasteners)</div>
+              <div class="flex justify-between"><span>Total production within installation:</span><strong class="tabular-nums">${m.qProd.toLocaleString()} t</strong></div>
+              <div class="flex justify-between"><span>Produced for the market:</span><strong class="tabular-nums">${m.qProd.toLocaleString()} t (100%)</strong></div>
+              <div class="flex justify-between"><span>Consumed internally / Non-CBAM:</span><strong class="tabular-nums">0.0 t</strong></div>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2">
+              <div class="font-bold">D.1(g)–(j) Attributed Emissions</div>
+              <div class="flex justify-between"><span>Directly attributable emissions (DirEm*):</span><strong class="tabular-nums">${comp.directEmissionsTotal} tCO2e</strong></div>
+              <div class="flex justify-between"><span>Electricity consumption:</span><strong class="tabular-nums">${comp.electricityMWh.toLocaleString()} MWh</strong></div>
+              <div class="flex justify-between"><span>Electricity EF (D.4(b)):</span><strong class="tabular-nums">${comp.gridEF} tCO2/MWh</strong></div>
+              <div class="flex justify-between"><span>Indirect emissions attributed:</span><strong class="tabular-nums">${m.totalElecEmissions.toFixed(2)} tCO2e</strong></div>
+            </div>
+          </div>
+        `;
+      } else if (state.commSubTab === "E_PurchPrec") {
+        bodyHtml = `
+          <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
+            <table class="w-full text-xs">
+              <thead class="bg-[var(--content)] text-[var(--muted-foreground)]">
+                <tr>
+                  <th class="p-2 text-left">Precursor</th>
+                  <th class="p-2 text-left">Route / Country</th>
+                  <th class="p-2 text-right">Consumed (t)</th>
+                  <th class="p-2 text-right">m_i (t/t)</th>
+                  <th class="p-2 text-right">SEE (direct)</th>
+                  <th class="p-2 text-right">SEC (MWh/t)</th>
+                  <th class="p-2 text-right">SEE (indirect)</th>
+                  <th class="p-2 text-left">Source / Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)]">
+                ${m.precursorDetails.map(p => `
+                  <tr>
+                    <td class="p-2 font-medium">${p.name}<div class="text-[var(--muted-foreground)]">CN ${p.cnCode}</div></td>
+                    <td class="p-2">${p.route} (${p.country})</td>
+                    <td class="p-2 text-right tabular-nums">${p.consumedTonnes.toLocaleString()}</td>
+                    <td class="p-2 text-right tabular-nums">${p.mi.toFixed(6)}</td>
+                    <td class="p-2 text-right tabular-nums">${p.seeDirect.toFixed(6)}</td>
+                    <td class="p-2 text-right tabular-nums">${p.secElec.toFixed(6)}</td>
+                    <td class="p-2 text-right tabular-nums">${p.seeIndirect.toFixed(6)}</td>
+                    <td class="p-2 text-[var(--muted-foreground)]">${p.verifiedStatus}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
+            <table class="w-full text-xs">
+              <thead class="bg-[var(--content)] text-[var(--muted-foreground)]">
+                <tr><th class="p-2 text-left">EFDA ID</th><th class="p-2 text-left">Official Field Name</th><th class="p-2 text-left">Value</th><th class="p-2 text-left">Audit Source</th></tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)]">
+                <tr><td class="p-2 font-mono">A.01–A.06</td><td class="p-2">Operator Name / Address / Country</td><td class="p-2 font-medium">${comp.nameEn} | ${comp.addressEn} (${comp.country})</td><td class="p-2 text-[var(--muted-foreground)]">${comp.regIds}</td></tr>
+                <tr><td class="p-2 font-mono">A.07–A.09</td><td class="p-2">Contact Person / E-mail / Telephone</td><td class="p-2">${comp.contactPerson} | ${comp.contactEmail} | ${comp.contactPhone}</td><td class="p-2 text-[var(--muted-foreground)]">Liaison</td></tr>
+                <tr><td class="p-2 font-mono">C.01–C.02</td><td class="p-2">Reporting Period Start / End</td><td class="p-2 tabular-nums">${comp.reportingStart} – ${comp.reportingEnd}</td><td class="p-2 text-[var(--muted-foreground)]">${comp.mmdRef}</td></tr>
+                <tr><td class="p-2 font-mono">E.07</td><td class="p-2">Specific direct embedded emissions (SEE_direct)</td><td class="p-2 font-bold text-[var(--primary)] tabular-nums">${m.seeDirectActual.toFixed(4)} tCO2e/t</td><td class="p-2 text-[var(--muted-foreground)]">Precursors + Scope 1</td></tr>
+                <tr><td class="p-2 font-mono">E.11–E.12</td><td class="p-2">Electricity per tonne / Grid EF</td><td class="p-2 tabular-nums">${m.secElecPlant.toFixed(4)} MWh/t @ ${comp.gridEF} tCO2/MWh</td><td class="p-2 text-[var(--muted-foreground)]">${comp.gridEFSource}</td></tr>
+                <tr><td class="p-2 font-mono">G.01 / G.07</td><td class="p-2">Electricity Consumed / Activity Level</td><td class="p-2 tabular-nums">${comp.electricityMWh.toLocaleString()} MWh / ${m.qProd.toLocaleString()} t</td><td class="p-2 text-[var(--muted-foreground)]">Utility & ERP</td></tr>
+                <tr><td class="p-2 font-mono">I.01–I.10</td><td class="p-2">Primary Precursor & SEE</td><td class="p-2">${m.precursorDetails[0]?.name || "-"} (dir ${m.precursorDetails[0]?.seeDirect}, ind ${m.precursorDetails[0]?.seeIndirect})</td><td class="p-2 text-[var(--muted-foreground)]">${m.precursorDetails[0]?.verifiedStatus || ""}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-[var(--foreground)]">歐盟溝通模板 (Communication Template V2.1) & EFDA 計算模板</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">即時聯動「實際值與預設值計算」結果，可直接匯出包含 7 個標準工作表的多分頁 Excel 交付歐盟客戶與查證機構。</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="downloadCommTemplateWorkbook()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+                下載歐盟溝通模板 (.xls 多頁)
+              </button>
+              <button onclick="downloadSummaryCSV()" class="px-3 py-2 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--content)]">
+                下載 CN Summary (.csv)
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+            <div class="flex gap-1.5 overflow-x-auto tab-scroll pb-2 border-b border-[var(--border)]">
+              ${subTabs.map(st => `
+                <button onclick="setGlobal('commSubTab', '${st.id}')" class="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition ${state.commSubTab === st.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+                  ${st.label}
+                </button>
+              `).join("")}
+            </div>
+            ${bodyHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEvidencesTab(comp) {
+      return `
+        <div class="space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-[var(--foreground)]">稽核佐證引用條件庫 & 2026 年度範本套用中心</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">彙整所有計算參數之法定條文出處、外部查證報告編號，並提供 2025 → 2026 集團子公司套用增修功能。</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="downloadJSONConfig()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+                匯出 JSON 範本快照
+              </button>
+              <label class="px-3.5 py-2 rounded-lg text-xs font-medium border border-[var(--border)] hover:bg-[var(--content)] cursor-pointer">
+                匯入 JSON 增修檔
+                <input type="file" accept=".json" onchange="importJSONConfig(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Evidence Citations Table -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <h3 class="text-sm font-semibold text-[var(--foreground)]">本實體 (${comp.nameZh}) 稽核佐證引用條件清單</h3>
+            <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
+              <table class="w-full text-xs">
+                <thead class="bg-[var(--content)] text-[var(--muted-foreground)]">
+                  <tr><th class="p-2 text-left">引用代碼</th><th class="p-2 text-left">佐證文件 / 歐盟法規出處</th><th class="p-2 text-left">權責單位 / 機構</th><th class="p-2 text-left">引用數據範圍</th></tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)]">
+                  ${comp.evidences.map(ev => `
+                    <tr>
+                      <td class="p-2 font-mono font-bold text-[var(--primary)]">${ev.code}</td>
+                      <td class="p-2 font-medium">${ev.doc}</td>
+                      <td class="p-2">${ev.issuer}</td>
+                      <td class="p-2 text-[var(--muted-foreground)]">${ev.scope}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- EU Regulatory Quick Reference -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <h3 class="text-sm font-semibold text-[var(--foreground)]">2026 正式期歐盟法源引用總表 (Regulatory Reference)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                <div class="font-bold">Implementing Regulation (EU) 2026/1740</div>
+                <div class="text-[var(--muted-foreground)] mt-1">官方預設值與加成率：TW CN 7213 = 2.298、CN 7318 = 2.707；中國 CN 731815 = 6.375、731816 = 5.045；越南 CN 731815 = 2.750。Recital (10) 明訂加成率 2026 +10%、2027 +20%、2028 +30%。</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                <div class="font-bold">Implementing Regulation (EU) 2025/2620 & 2026/1862</div>
+                <div class="text-[var(--muted-foreground)] mt-1">免費配額與標竿值：Annex Point 5 明訂 Column A 扣件獨立標竿 0.038 + 高爐盤元標竿 1.364×m_i；Column B 綜合標竿 1.364；CBAM_y 2026–2028 為 97.5% / 95% / 90%；CSCF = 1.000。</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                <div class="font-bold">Verification Principles (EU) 2025/2546 & AVR-DA 2025/2551</div>
+                <div class="text-[var(--muted-foreground)] mt-1">2026 正式期查證指南 (2026/08/24)：強制採合理保證 (Reasonable Assurance)、5% 定量實質性門檻 (SEE & SEFA)、前驅物須檢附認可機構獨立查證報告、報告強制使用英文並經 CBAM Registry 傳輸。</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                <div class="font-bold">Guidance No. 4 (SEFA) & Guidance 5D (Steel)</div>
+                <div class="text-[var(--muted-foreground)] mt-1">規範複雜產品前驅物疊加公式、碳鋼與高合金鋼/不鏽鋼分組邊界、以及冷鍛/表面處理製程排放歸屬原則。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. ACTIONS & MAIN RENDER
+    // =========================================================================
+    window.selectCompany = (id) => { state.selectedId = id; render(); };
+    window.setTab = (t) => { state.activeTab = t; render(); };
+    window.setGlobal = (k, v) => { state[k] = v; render(); };
+    window.toggleEditMode = () => { state.editMode = !state.editMode; render(); };
+    window.resetTo2025 = () => {
+      const orig = INITIAL_COMPANIES.find(x => x.id === state.selectedId);
+      if (orig) {
+        const idx = state.companies.findIndex(x => x.id === state.selectedId);
+        state.companies[idx] = JSON.parse(JSON.stringify(orig));
+        notify("已還原至原始 2025 範本數據！");
+      } else {
+        notify("此為自訂新增之 2026 據點，無原始 2025 預設可還原。");
+      }
+    };
+    window.updateCompanyField = (field, val) => {
+      const comp = getCurrentCompany();
+      comp[field] = val;
+      render();
+    };
+    window.updatePrecursor = (idx, field, val) => {
+      const comp = getCurrentCompany();
+      if (comp.precursors[idx]) {
+        comp.precursors[idx][field] = val;
+        render();
+      }
+    };
+    window.addPrecursor = () => {
+      const comp = getCurrentCompany();
+      comp.precursors.push({
+        id: "prec-" + Date.now(),
+        name: "新增鋼鐵前驅物 / 委外工序",
+        cnCode: "7213",
+        supplier: "新供應商",
+        country: comp.country,
+        route: "BF-BOF",
+        consumedTonnes: comp.totalOutputTonnes,
+        seeDirect: 1.85,
+        secElec: 0.25,
+        elecEF: comp.gridEF,
+        seeIndirect: 0.15,
+        verifiedStatus: "2026 新增待查證",
+        isPrecursorBenchmark: false
+      });
+      render();
+    };
+    window.toggleChecklist = (idx) => {
+      const comp = getCurrentCompany();
+      comp.readinessChecklist[idx].done = !comp.readinessChecklist[idx].done;
+      render();
+    };
+    window.openCloneModal = () => { state.showCloneModal = true; render(); };
+    window.closeCloneModal = () => { state.showCloneModal = false; render(); };
+    window.submitCloneModal = (e) => {
+      e.preventDefault();
+      const form = e.target;
+      cloneCompanyTo2026(
+        form.sourceId.value,
+        form.newNameZh.value.trim(),
+        form.newNameEn.value.trim(),
+        form.newCountry.value,
+        form.newYear.value
+      );
+    };
+
+    function render() {
+      const comp = getCurrentCompany();
+      const m = computeMetrics(comp, state.simYear);
+      const tabs = [
+        { id: "calc", label: "1. 實際值 vs 預設值計算" },
+        { id: "mp", label: "2. 監測計畫 MP (稽核版)" },
+        { id: "mmd", label: "3. 監測文件 MMD (稽核版)" },
+        { id: "comm", label: "4. 溝通與 EFDA 模板" },
+        { id: "evidences", label: "5. 佐證引用與 2026 套用" }
+      ];
+
+      let tabContent = "";
+      if (state.activeTab === "calc") tabContent = renderCalcTab(comp, m);
+      else if (state.activeTab === "mp") tabContent = renderMPTab(comp, m);
+      else if (state.activeTab === "mmd") tabContent = renderMMDTab(comp, m);
+      else if (state.activeTab === "comm") tabContent = renderCommTab(comp, m);
+      else tabContent = renderEvidencesTab(comp);
+
+      document.getElementById("app").innerHTML = `
+        <!-- Top Header & Group Entity Switcher -->
+        <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 no-print">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold text-[var(--primary)] tracking-wide">恒耀集團 EU CBAM 2026 正式實施期合規中心</div>
+              <h1 class="text-lg sm:text-xl font-bold text-[var(--foreground)] mt-0.5">集團碳邊境計算、MP / MMD 稽核與溝通模板平台</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:opacity-85">切換深/淺色</button>
+              <button onclick="openCloneModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+                + 套用 2025 範本建立 2026 公司/版本
+              </button>
+            </div>
+          </div>
+
+          <!-- Entity Selector Strip -->
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
+            <span class="text-xs text-[var(--muted-foreground)] font-medium mr-1">切換集團公司與口徑：</span>
+            <div class="flex flex-wrap gap-1.5 flex-1">
+              ${state.companies.map(c => `
+                <button onclick="selectCompany('${c.id}')" class="px-3 py-1.5 rounded-lg text-xs border transition text-left ${c.id === comp.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold' : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:opacity-85'}">
+                  <span>${c.nameZh}</span>
+                  <span class="opacity-80 ml-1">(${c.year} · ${c.country})</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Active Entity Summary KPI Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">目前範本 / 口徑</div>
+              <div class="text-xs font-bold text-[var(--foreground)] mt-1 truncate" title="${comp.templateLabel}">${comp.templateLabel}</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">${comp.mpRef}</div>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">實際值 SEE (直接 / 間接)</div>
+              <div class="text-base font-bold text-[var(--primary)] tabular-nums mt-0.5">${m.seeDirectActual.toFixed(4)} <span class="text-xs font-normal text-[var(--muted-foreground)]">/ ${m.seeIndirectActual.toFixed(4)}</span></div>
+              <div class="text-xs text-[var(--muted-foreground)]">淨應稅強度：${m.netTaxableActual.toFixed(4)} tCO2e/t</div>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">歐盟預設值 (${state.simYear} +${(m.policy.markup*100).toFixed(0)}%)</div>
+              <div class="text-base font-bold text-[var(--warning)] tabular-nums mt-0.5">${m.seeDvGross.toFixed(4)} <span class="text-xs font-normal text-[var(--muted-foreground)]">tCO2e/t</span></div>
+              <div class="text-xs text-[var(--muted-foreground)]">淨應稅強度：${m.netTaxableDv.toFixed(4)} tCO2e/t</div>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">${state.simYear} 實測相較預設節省 (${m.qExport.toLocaleString()} t)</div>
+              <div class="text-base font-bold text-[var(--success)] tabular-nums mt-0.5">€${Math.round(m.savingsEur).toLocaleString()} <span class="text-xs font-normal">(${m.savingsPct.toFixed(1)}%)</span></div>
+              <div class="text-xs text-[var(--muted-foreground)]">約 NT$${Math.round(m.savingsTwd).toLocaleString()}</div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex gap-1.5 overflow-x-auto tab-scroll pb-1 no-print">
+          ${tabs.map(t => `
+            <button onclick="setTab('${t.id}')" class="px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap border transition ${state.activeTab === t.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'}">
+              ${t.label}
+            </button>
+          `).join("")}
+        </nav>
+
+        <!-- Main Workspace -->
+        <main>${tabContent}</main>
+
+        <!-- Quick Footer Download Bar -->
+        <footer class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs no-print">
+          <span class="text-[var(--muted-foreground)]">稽核佐證一鍵打包下載（${comp.nameZh}）：</span>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="downloadMPWorkbook()" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--content)]">MP 工作簿 (.xls)</button>
+            <button onclick="downloadAuditDoc('mmd')" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--content)]">MMD 稽核文件 (.doc)</button>
+            <button onclick="downloadCommTemplateWorkbook()" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--content)]">歐盟溝通模板 V2.1 (.xls)</button>
+            <button onclick="downloadSummaryCSV()" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--content)]">CN 比較表 (.csv)</button>
+          </div>
+        </footer>
+
+        ${state.toast ? `
+          <div class="fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-xl shadow-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">
+            ${state.toast}
+          </div>
+        ` : ""}
+
+        ${state.showCloneModal ? `
+          <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+            <form onsubmit="submitCloneModal(event)" class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-md w-full p-5 space-y-3 text-xs">
+              <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+                <h3 class="text-sm font-bold text-[var(--foreground)]">套用 2025 範本建立 2026 公司 / 增修版</h3>
+                <button type="button" onclick="closeCloneModal()" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+              </div>
+              <label class="block space-y-1">
+                <span class="text-[var(--muted-foreground)]">選擇來源範本 (Template Source)</span>
+                <select name="sourceId" class="w-full rounded-lg px-2.5 py-1.5">
+                  ${state.companies.map(c => `<option value="${c.id}" ${c.id === comp.id ? "selected" : ""}>${c.nameZh} (${c.year} · ${c.country})</option>`).join("")}
+                </select>
+              </label>
+              <label class="block space-y-1">
+                <span class="text-[var(--muted-foreground)]">新公司 / 版本中文名稱</span>
+                <input name="newNameZh" type="text" required placeholder="例如：恒耀工業股份有限公司 (2026 正式版) 或 越南廠" class="w-full rounded-lg px-2.5 py-1.5" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-[var(--muted-foreground)]">英文法定名稱 (English Operator Name)</span>
+                <input name="newNameEn" type="text" required placeholder="e.g. Boltun Corporation (2026) / Boltun Intl. VN" class="w-full rounded-lg px-2.5 py-1.5" />
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="block space-y-1">
+                  <span class="text-[var(--muted-foreground)]">產地國別 (對應 EU 預設值)</span>
+                  <select name="newCountry" class="w-full rounded-lg px-2.5 py-1.5">
+                    <option value="TW">TW (台灣)</option>
+                    <option value="CN">CN (中國大陸)</option>
+                    <option value="VN">VN (越南)</option>
+                  </select>
+                </label>
+                <label class="block space-y-1">
+                  <span class="text-[var(--muted-foreground)]">申報基準年度</span>
+                  <input name="newYear" type="number" value="2026" min="2025" max="2030" class="w-full rounded-lg px-2.5 py-1.5" />
+                </label>
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeCloneModal()" class="px-3 py-1.5 rounded-lg border border-[var(--border)]">取消</button>
+                <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">建立並開啟編修</button>
+              </div>
+            </form>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    window.toggleTheme = () => { document.documentElement.classList.toggle("dark"); };
+    render();
+  </script>
+</body>
+</html>

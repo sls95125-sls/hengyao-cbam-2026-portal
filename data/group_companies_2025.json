@@ -1,0 +1,1024 @@
+{
+  "companies": [
+    {
+      "id": "boltun-2025-mmd",
+      "groupTag": "母公司/關聯法人",
+      "nameZh": "恒耀工業股份有限公司",
+      "nameEn": "Boltun Corporation",
+      "templateLabel": "2025 範本（MMD 擴大邊界實測基準）",
+      "year": 2025,
+      "country": "TW",
+      "unlocode": "TW TNN",
+      "naceCode": "25.94 (Manufacture of fasteners)",
+      "operatorName": "吳榮彬 (Wu, Jung-Pin)",
+      "contactPerson": "莊博程 / Mickey Chen",
+      "contactEmail": "mickey@boltun.com.tw",
+      "contactPhone": "+886 6 2794013 ext.15263",
+      "addressZh": "臺南市仁德區新田里新田二街 1 號（含 15 處電表擴大邊界）",
+      "addressEn": "No. 1, Hsin-Tien 2nd St., Jen-Der Dist., Tainan 71752, TW",
+      "lat": "22.95768",
+      "lon": "120.26388",
+      "regIds": "99659654（仁德廠）、99659649（勝利廠）、99659650（台南廠）",
+      "mpRef": "BOLTUN-MP-2025-V1.0",
+      "mmdRef": "MP-7318-2025-V1.0 (MMD V1.0)",
+      "verifier": "TÜV Rheinland ISO 14064-1 Reasonable Assurance Report No. 48303209 001",
+      "reportingStart": "2025-01-01",
+      "reportingEnd": "2025-12-31",
+      "exportEuTonnes": 10913,
+      "totalOutputTonnes": 32826,
+      "massBalanceNote": "生管系統 19N 成品總產量 32,826 t（盤查報告口徑 32,882 t；W89 包裝設備總重 35,020.55 t）；前驅物 M8C 投入 38,305 t。",
+      "directEmissionsTotal": 66.1357,
+      "electricityMWh": 36646.474,
+      "gridEF": 0.474,
+      "gridEFSource": "經濟部能源署 / 環境部 2025 國家電力排碳係數 (0.474 tCO2e/MWh)",
+      "dataQuality": "Mostly measurements & national standard factors for emission factors",
+      "qaMethod": "Four eyes principle (三段式防錯 + 理級主管雙重覆核)",
+      "uncertaintyPct": "± 6.92%",
+      "retentionYears": "15 年（最低法定 6 年）",
+      "primaryCnCode": "73181595",
+      "cnCodes": [
+        {
+          "code": "73181588",
+          "desc": "Hexagon bolts and screws of iron or steel",
+          "category": "Iron or steel products"
+        },
+        {
+          "code": "73181595",
+          "desc": "Other screws and bolts with heads, carbon/alloy steel",
+          "category": "Iron or steel products"
+        },
+        {
+          "code": "73181660",
+          "desc": "Self-locking nuts of iron or steel",
+          "category": "Iron or steel products"
+        },
+        {
+          "code": "73181690",
+          "desc": "Standard nuts of iron or steel",
+          "category": "Iron or steel products"
+        },
+        {
+          "code": "73181692",
+          "desc": "Nuts of iron or steel, internal diameter ≤ 12 mm",
+          "category": "Iron or steel products"
+        },
+        {
+          "code": "73181699",
+          "desc": "Other nuts of iron or steel",
+          "category": "Iron or steel products"
+        }
+      ],
+      "precursors": [
+        {
+          "id": "csc-7213",
+          "name": "中鋼熱軋盤元 / 線材 (CSC Wire Rod)",
+          "cnCode": "7213",
+          "supplier": "中國鋼鐵 (CSC) 高雄小港廠",
+          "country": "TW",
+          "route": "BF-BOF (Route C)",
+          "consumedTonnes": 38305,
+          "seeDirect": 2.005,
+          "secElec": 0.333,
+          "elecEF": 0.586,
+          "seeIndirect": 0.333,
+          "verifiedStatus": "2025 用印宣告表 (PCFV 833760 / CB-2025Q1-04-7213)；2026 需補附認可第三方查證報告",
+          "isPrecursorBenchmark": true
+        },
+        {
+          "id": "haihua-draw",
+          "name": "海華鋼鐵 委外球化/酸洗/伸線加工",
+          "cnCode": "7217 (前處理)",
+          "supplier": "海華鋼鐵 (海二/海三廠)",
+          "country": "TW",
+          "route": "Cold drawing / Annealing",
+          "consumedTonnes": 38305,
+          "seeDirect": 0.01,
+          "secElec": 0.068,
+          "elecEF": 0.474,
+          "seeIndirect": 0.032,
+          "verifiedStatus": "2025 全年度實測聲明 (2026/01/16)",
+          "isPrecursorBenchmark": false
+        }
+      ],
+      "sites": [
+        {
+          "zone": "1A, 1B, 1C, 6C1",
+          "addr": "臺南市仁德區新田二街 1 號",
+          "process": "廠內熱處理 (SY8-02/03/06 連續爐)、管理總部",
+          "status": "納入邊界"
+        },
+        {
+          "zone": "6A, 6B, 6B2, 6B3",
+          "addr": "臺南市仁德區新田二街 7 號",
+          "process": "除磷 / 酸洗前處理",
+          "status": "納入邊界"
+        },
+        {
+          "zone": "2A–2C, 3A1–3A4, 5A",
+          "addr": "臺南市仁德區新田二街 10 號",
+          "process": "台南三廠主製程區",
+          "status": "納入邊界"
+        },
+        {
+          "zone": "3AA, 3AB, 3AC, 5D",
+          "addr": "臺南市仁德區新田二街 26 號",
+          "process": "ED 檢測 / 光學分檢 / 製檢",
+          "status": "納入邊界"
+        },
+        {
+          "zone": "5B1, 5B2, 5C1, 5E1",
+          "addr": "臺南市仁德區新田二街 32 號",
+          "process": "第五廠成型、攻牙、搓牙 (4,218,400 kWh)",
+          "status": "邊界擴大併入"
+        },
+        {
+          "zone": "7B, 7C, 7D1–2 (60號)",
+          "addr": "臺南市仁德區新田二街 116 巷 25 弄 60 號",
+          "process": "分檢與後段作業 (2,823,700 kWh)",
+          "status": "邊界擴大併入"
+        },
+        {
+          "zone": "7A, 7D3–5, 8A, 8B",
+          "addr": "臺南市仁德區新田二街 116 巷 11 號",
+          "process": "包裝出貨倉儲 (7B1/7B2)",
+          "status": "納入邊界"
+        },
+        {
+          "zone": "BB 廠 / 其他廠址",
+          "addr": "義林路 168 巷、新田路 227 號、勝利路 227-1 號",
+          "process": "車削與輔助產線（合計 15 處台電電表）",
+          "status": "納入邊界"
+        }
+      ],
+      "processSteps": [
+        {
+          "step": "1. 盤元進料與倉儲",
+          "mode": "廠內",
+          "input": "中鋼 CN 7213 盤元 (38,305 t)",
+          "output": "檢驗合格盤元捲",
+          "energy": "堆高機柴油 / 倉儲照明",
+          "owner": "資材部",
+          "evidence": "過磅單、中鋼 PCFV 833760、IQC"
+        },
+        {
+          "step": "2. 球化退火、酸洗、伸線",
+          "mode": "委外 (海華)",
+          "input": "熱軋盤元",
+          "output": "抽線線材",
+          "energy": "委外燃氣與電力",
+          "owner": "資材部/海華",
+          "evidence": "海華 2025 CBAM 報告 (0.010 dir / 0.032 ind)"
+        },
+        {
+          "step": "3. 冷鍛成型與車削",
+          "mode": "廠內 (5B/BB)",
+          "input": "抽線線材、成型油 F4",
+          "output": "半成品毛胚",
+          "energy": "外購電力、成型油 198.89 kg/桶",
+          "owner": "製造一部",
+          "evidence": "W89 設備產能表、SDS 比重 0.875"
+        },
+        {
+          "step": "4. 搓牙 / 攻牙與除磷",
+          "mode": "廠內 (5C/5E/6B2)",
+          "input": "半成品毛胚",
+          "output": "成型螺絲/螺帽",
+          "energy": "外購電力、機台專用柴油 35,479 L",
+          "owner": "製造二部",
+          "evidence": "中油發票簽單 (密度 0.8325)"
+        },
+        {
+          "step": "5. 調質熱處理 / 高週波",
+          "mode": "廠內 6C1 + 委外恒耀國際",
+          "input": "未熱處理扣件",
+          "output": "調質強化扣件",
+          "energy": "LNG / LPG 連續爐 (66.1357 tCO2e)",
+          "owner": "後處理部",
+          "evidence": "氣體月度發票、恒耀國際獨立委外工單(不混用)"
+        },
+        {
+          "step": "6. 表面處理 (電鍍/磷酸鹽/點膠)",
+          "mode": "委外 (瑞賢/台灣耐落)",
+          "input": "熱處理扣件",
+          "output": "防蝕表面扣件",
+          "energy": "瑞賢總加工 3,302 t (1,973.5 MWh)",
+          "owner": "委外管理組",
+          "evidence": "瑞賢能源與重量加權清冊"
+        },
+        {
+          "step": "7. 光學分檢與包裝出貨",
+          "mode": "廠內 (3AA/7B1)",
+          "input": "合格成品、紙箱棧板",
+          "output": "出口歐盟成品 (32,826 t)",
+          "energy": "外購電力、包材陸運 30.7 km",
+          "owner": "生管/品保部",
+          "evidence": "19N 產量表、W89 包裝統計、大福圖資"
+        }
+      ],
+      "emissionSources": [
+        {
+          "id": "ES-01",
+          "equip": "連續式熱處理爐 (SY8-02, 03, 06)",
+          "type": "固定燃燒 (Scope 1)",
+          "fuel": "LNG / LPG",
+          "process": "熱處理 / 除油",
+          "meter": "二級氣體流量計 + 月度氣體發票",
+          "freq": "每月抄表對帳",
+          "valueText": "66.1357 tCO2e (含機台製程燃料)"
+        },
+        {
+          "id": "ES-02",
+          "equip": "R606H-03/04 搓牙機專用油",
+          "type": "製程燃油 (Scope 1)",
+          "fuel": "工業柴油 (密度 0.8325)",
+          "process": "搓牙潤滑/機台",
+          "meter": "中油加油簽單與資材發票",
+          "freq": "每月核銷",
+          "valueText": "35,479 L（已與公務車拆分）"
+        },
+        {
+          "id": "ES-03",
+          "equip": "15 處廠區主副變電站電表",
+          "type": "外購電力 (Scope 2)",
+          "fuel": "台電電網電力",
+          "process": "全廠生產與照明",
+          "meter": "台電智慧電表 + 15 處繳費憑證",
+          "freq": "每月電費帳單",
+          "valueText": "36,646.47 MWh (17,370.43 tCO2e)"
+        },
+        {
+          "id": "ES-04",
+          "equip": "製程焊條 (F-03) 與成型油 (F4)",
+          "type": "製程耗材 (Scope 1)",
+          "fuel": "焊條含碳 0.08% / 成型油",
+          "process": "造機/成型",
+          "meter": "ERP 領料單與採購驗收單",
+          "freq": "年度盤查彙整",
+          "valueText": "焊條 0.28 t；成型油 10 桶"
+        },
+        {
+          "id": "ES-05",
+          "equip": "冷凍/運輸設備冷媒 (BDJ9883 等)",
+          "type": "逸散排放 (Scope 1)",
+          "fuel": "R-134a / R-410A / R-417A",
+          "process": "物流貨車/廠務空調",
+          "meter": "設備銘牌與維護日誌",
+          "freq": "填充工單紀錄",
+          "valueText": "貨車 BDJ9883 加註 0.55 kg R-134a"
+        },
+        {
+          "id": "EX-01",
+          "equip": "緊急發電機試車 / 公務汽油車 / 辦公室冷氣",
+          "type": "排除項目 (Excluded)",
+          "fuel": "柴油 304.44 L / 汽油",
+          "process": "非直接生產相關",
+          "meter": "盤查報告書一致排除說明檔",
+          "freq": "年度審查排除",
+          "valueText": "依 CBAM 邊界規定一致排除"
+        }
+      ],
+      "auditDiscrepancies": [
+        {
+          "title": "疑慮一：全廠 15 處廠址邊界擴大調整（已化解）",
+          "severity": "resolved",
+          "detail": "原邊界僅計新田二街 1、7、10 號；經覆核 114 年外購電力總表，將實際從事成型、攻牙、搓牙及分檢之 32 號廠區 (4,218,400 kWh) 及 60 號廠區 (2,823,700 kWh) 全數併入邊界。",
+          "impact": "廠內本體碳排強度由 0.42526 上修至 0.53118 tCO2e/t，徹底避免漏報罰鍰。",
+          "evidenceRef": "《114年外購電力總表》、《工廠設備清冊.xlsx》"
+        },
+        {
+          "title": "疑慮二：生管 19N (32,826 t) 與 W89 包裝產量 (35,020.55 t) 口徑核對",
+          "severity": "watch",
+          "detail": "盤查報告分母採 32,882 t、MMD 採 19N 成品 32,826 t、W89 包裝統計為 35,020.55 t（成型機台產量 38,201.45 t）。需建立機台流轉與下腳料扣除之完整物料平衡勾稽表。",
+          "impact": "歐盟查證員將驗證 Mass Balance 誤差須 < 5% 重大性門檻。",
+          "evidenceRef": "生管系統《19N》、《M8C》、《資訊部_W89》"
+        },
+        {
+          "title": "疑慮三：恒耀工業與恒耀國際跨法人熱處理委外邊界嚴格分離",
+          "severity": "resolved",
+          "detail": "恒耀國際為恒耀工業之委外熱處理服務商（螺帽委外 119,976 kg），兩家公司屬獨立法人，嚴禁混用彼此溫盤或電表數據。",
+          "impact": "維持獨立工單與委外憑證核算，符合歐盟 Installation 單一營運者邊界規則。",
+          "evidenceRef": "委外熱處理託工單、獨立發票憑證"
+        }
+      ],
+      "readinessChecklist": [
+        {
+          "id": 1,
+          "item": "2026 前驅物供應商 (中鋼/海華) 取得歐盟認可查證機構英文報告",
+          "owner": "資材/採購部",
+          "done": false,
+          "note": "目前僅有 2025 用印內部宣告表；2026 正式期強制附認可查證報告"
+        },
+        {
+          "id": 2,
+          "item": "補充強制附加參數 (Mn, Cr, Ni %, 還原劑, 消費前廢鋼%)",
+          "owner": "品保部/資材部",
+          "done": false,
+          "note": "需請中鋼於材質證明 (MTC) 增列化學成分與廢鋼比例"
+        },
+        {
+          "id": 3,
+          "item": "依 Guidance 5D 將碳鋼與合金鋼/不鏽鋼扣件分組計算能耗",
+          "owner": "生管部/資材部",
+          "done": false,
+          "note": "目前為全廠 7318 混合平均，2026 應於 ERP/MES 分線分組"
+        },
+        {
+          "id": 4,
+          "item": "建立電表與燃氣流量計之法定校正 SOP 與不確定度清冊",
+          "owner": "廠務部/品保部",
+          "done": true,
+          "note": "已納入 ISO 14064-1 盤查報告不確定度評估 (±6.92%)"
+        },
+        {
+          "id": 5,
+          "item": "產出歐盟官方英文版 MP 與 MMD 文件並完成四眼原則簽核",
+          "owner": "ESG 專案小組",
+          "done": true,
+          "note": "本平台可直接匯出雙語稽核版 MP / MMD / 溝通模板"
+        },
+        {
+          "id": 6,
+          "item": "完成 32 號及 60 號廠區外購電力併入邊界與物料平衡說明",
+          "owner": "財務/生管部",
+          "done": true,
+          "note": "已併入 7,042,100 kWh，消除邊界低報風險"
+        }
+      ],
+      "evidences": [
+        {
+          "code": "EV-BLT-01",
+          "doc": "2025 恒耀工業溫室氣體盤查報告書 (ISO 14064-1)",
+          "issuer": "TÜV Rheinland (#48303209 001)",
+          "scope": "Scope 1/2/3、不確定度、排除源"
+        },
+        {
+          "code": "EV-BLT-02",
+          "doc": "生管系統 M8C / 19N / 資訊部 W89 產能統計表",
+          "issuer": "生管部 / 資訊部",
+          "scope": "Q_in=38,305 t / Q_prod=32,826 t / 包裝 35,020.55 t"
+        },
+        {
+          "code": "EV-BLT-03",
+          "doc": "台電 15 處電費繳費憑證與 114 年外購電力總表",
+          "issuer": "廠務課 / 財務部",
+          "scope": "總用電 36,646.47 MWh (含 32/60 號廠區)"
+        },
+        {
+          "code": "EV-BLT-04",
+          "doc": "中鋼 2025 Q1-Q4 CBAM 資料彙整表與 CFP 證書",
+          "issuer": "中國鋼鐵 (CSC)",
+          "scope": "PCFV 833760 / CB-2025Q1~Q4-04-7213"
+        },
+        {
+          "code": "EV-BLT-05",
+          "doc": "海華鋼鐵 & 瑞賢實業 2025 委外加工能耗聲明",
+          "issuer": "海華 / 瑞賢",
+          "scope": "伸線 0.010+0.032；電鍍 3,302 t 加權資料"
+        },
+        {
+          "code": "EV-BLT-06",
+          "doc": "歐盟法規 (EU) 2026/1740 & (EU) 2025/2620 & Guidance No.4",
+          "issuer": "European Commission",
+          "scope": "台灣 CN 7318 DV 2.707、Col A 標竿 0.038 + 1.364"
+        }
+      ]
+    },
+    {
+      "id": "boltun-2025-efda",
+      "groupTag": "母公司/關聯法人",
+      "nameZh": "恒耀工業股份有限公司（EFDA 申報口徑）",
+      "nameEn": "Boltun Corporation (EFDA / Tainan Plant)",
+      "templateLabel": "2025 範本（EFDA Q1-Q3 客戶申報版）",
+      "year": 2025,
+      "country": "TW",
+      "unlocode": "TW TNN",
+      "naceCode": "25.94 (Manufacture of fasteners)",
+      "operatorName": "吳榮彬 (Wu, Jung-Pin)",
+      "contactPerson": "Mickey Chen (莊博程)",
+      "contactEmail": "mickey@boltun.com.tw",
+      "contactPhone": "+886 6 2794013 ext.15263",
+      "addressZh": "臺南市仁德區新田里新田二街 1 號",
+      "addressEn": "No. 1, Hsin-Tien 2nd St., Jen-Der Dist., Tainan 71752, TW",
+      "lat": "22.95768",
+      "lon": "120.26388",
+      "regIds": "99659654（仁德廠）",
+      "mpRef": "BOLTUN-EFDA-2025-Q1Q3",
+      "mmdRef": "EFDA Template v02.10 (Optimas / EU Clients)",
+      "verifier": "TÜV Rheinland ISO 14064-1 Report No. 48303209 001",
+      "reportingStart": "2025-01-01",
+      "reportingEnd": "2025-12-31",
+      "exportEuTonnes": 853.4,
+      "totalOutputTonnes": 41512.06,
+      "massBalanceNote": "2025 全年中鋼盤元進貨 44,750 t，推算單耗比 m_i = 1.078，對應扣件成品產量 41,512.06 t（Q1-Q3 進貨 32,250 t 對應產量 29,916.51 t）。",
+      "directEmissionsTotal": 456.6327,
+      "electricityMWh": 72230.9833,
+      "gridEF": 0.474,
+      "gridEFSource": "經濟部能源署公告電力排碳係數 (0.474 tCO2e/MWh)",
+      "dataQuality": "Measurements & verified national grid emission factor",
+      "qaMethod": "Four eyes principle",
+      "uncertaintyPct": "± 6.92%",
+      "retentionYears": "15 年",
+      "primaryCnCode": "73181692",
+      "cnCodes": [
+        {
+          "code": "73181692",
+          "desc": "Nuts of iron or steel (Optimas Q1-Q3: 827.1 t)",
+          "category": "Iron or steel products"
+        },
+        {
+          "code": "73181660",
+          "desc": "Self-locking steel nuts (10.3 t)",
+          "category": "Iron or steel products"
+        },
+        {
+          "code": "73181699",
+          "desc": "Other nuts of iron or steel (13.7 t)",
+          "category": "Iron or steel products"
+        },
+        {
+          "code": "73269098",
+          "desc": "Other articles of iron or steel (2.3 t)",
+          "category": "Iron or steel products"
+        }
+      ],
+      "precursors": [
+        {
+          "id": "csc-7213-full",
+          "name": "中鋼熱軋盤元 (CSC Wire Rod CN 7213)",
+          "cnCode": "7213",
+          "supplier": "中國鋼鐵 (CSC)",
+          "country": "TW",
+          "route": "BF-BOF (Route C)",
+          "consumedTonnes": 44750,
+          "seeDirect": 1.90816,
+          "secElec": 0.408,
+          "elecEF": 0.586,
+          "seeIndirect": 0.23933,
+          "verifiedStatus": "EFDA 欄位 I.06–I.10 直接填入已加權後單耗貢獻值 (2.057 dir / 0.258 ind)",
+          "isPrecursorBenchmark": true
+        },
+        {
+          "id": "haihua-efda",
+          "name": "海華鋼鐵 線材加工",
+          "cnCode": "7217 (Wire Processing)",
+          "supplier": "海華鋼鐵",
+          "country": "TW",
+          "route": "Wire drawing",
+          "consumedTonnes": 44750,
+          "seeDirect": 0.00928,
+          "secElec": 0.0626,
+          "elecEF": 0.474,
+          "seeIndirect": 0.02968,
+          "verifiedStatus": "海華 2025 CBAM 報告",
+          "isPrecursorBenchmark": false
+        }
+      ],
+      "sites": [
+        {
+          "zone": "EFDA A.01–A.09",
+          "addr": "No. 1, Hsin-Tien 2nd St., Jen-Der Dist., Tainan 71752",
+          "process": "Cold heading, Threading, Heat treatment, Surface coating",
+          "status": "EFDA 申報主廠"
+        }
+      ],
+      "processSteps": [
+        {
+          "step": "1. 中鋼盤元採購 (I.01–I.05)",
+          "mode": "前驅物 (CN 7213)",
+          "input": "44,750 t (Q1-Q3: 32,250 t)",
+          "output": "線材庫存",
+          "energy": "SEE_dir=2.057 / SEE_ind=0.258",
+          "owner": "資材部",
+          "evidence": "EFDA I.06-I.10"
+        },
+        {
+          "step": "2. 海華委外伸線加工",
+          "mode": "委外前處理",
+          "input": "盤元",
+          "output": "線材",
+          "energy": "SEE_dir=0.010 / SEE_ind=0.032",
+          "owner": "外包組",
+          "evidence": "海華聲明"
+        },
+        {
+          "step": "3. 廠內成型、熱處理與用電 (G.01–G.07)",
+          "mode": "廠內製程",
+          "input": "線材 (m_i=1.078)",
+          "output": "41,512.06 t 成品",
+          "energy": "1.740 MWh/t × 0.474 = 0.825；直排 0.011",
+          "owner": "製造/廠務",
+          "evidence": "EFDA E.07–E.12"
+        }
+      ],
+      "emissionSources": [
+        {
+          "id": "G.01",
+          "equip": "廠內用電強度 (E.11 / G.01)",
+          "type": "Scope 2",
+          "fuel": "外購電網電力",
+          "process": "全製程",
+          "meter": "台電電費單 (0.474 tCO2/MWh)",
+          "freq": "季度彙總",
+          "valueText": "1.740 MWh/t (SEE_ind = 0.825)"
+        },
+        {
+          "id": "E.07",
+          "equip": "網帶熱處理爐 LPG/LNG",
+          "type": "Scope 1",
+          "fuel": "燃氣",
+          "process": "熱處理",
+          "meter": "氣體抄表發票",
+          "freq": "月結",
+          "valueText": "SEE_dir = 0.011 tCO2e/t"
+        }
+      ],
+      "auditDiscrepancies": [
+        {
+          "title": "EFDA 填報單耗口徑 (m_i=1.078) 與 MMD 全廠口徑 (m_i=1.165) 差異說明",
+          "severity": "watch",
+          "detail": "EFDA 客戶回報表以 2025 中鋼進貨量與理論單耗 1.078 反推產量 41,512 t，且直接將 2.067 / 0.290 加總進總 SEE (2.078 dir / 1.115 ind)。2026 正式查證時應統一對齊 MMD 實測產量與加權計算口徑，避免客戶端與第三方查證數字不一致。",
+          "impact": "建議 2026 正式申報統一以「MMD 實測口徑」為唯一基準版本。",
+          "evidenceRef": "EFDA_欄位對照表 vs MMD V1.0"
+        }
+      ],
+      "readinessChecklist": [
+        {
+          "id": 1,
+          "item": "EFDA v02.10 所有欄位 (A.01–I.10) 對應數據齊備",
+          "owner": "業務部/ESG小組",
+          "done": true,
+          "note": "已完成 Optimas 等客戶 9 項 8 碼 CN Code 對照"
+        },
+        {
+          "id": 2,
+          "item": "對齊 EFDA 進料單耗 (1.078) 與實際財務盤點損耗 (1.165)",
+          "owner": "生管部",
+          "done": false,
+          "note": "2026 需統一為單一口徑"
+        }
+      ],
+      "evidences": [
+        {
+          "code": "EV-EFDA-01",
+          "doc": "恒耀工業 2025 Q1-Q3 CBAM EFDA 填報資料表",
+          "issuer": "ESG 小組",
+          "scope": "Optimas 進口量 853.4 t、E.07=2.078、E.11=1.74"
+        },
+        {
+          "code": "EV-EFDA-02",
+          "doc": "EFDA Template v02.10 官方欄位對照指引",
+          "issuer": "EFDA / European Commission",
+          "scope": "A.01–A.09, C.01–C.02, E.01–E.14, G.01–G.07, I.01–I.10"
+        }
+      ]
+    },
+    {
+      "id": "qst-2025-q4",
+      "groupTag": "上市母體集團",
+      "nameZh": "恒耀國際股份有限公司",
+      "nameEn": "QST International Corp.",
+      "templateLabel": "2025 範本（Communication Template V2.1 Q4 實績）",
+      "year": 2025,
+      "country": "TW",
+      "unlocode": "TW",
+      "naceCode": "25.94 (Manufacture of fasteners)",
+      "operatorName": "吳榮彬 (Wu, Jung-Pin)",
+      "contactPerson": "CBAM 專案小組 (恒耀國際永續發展組)",
+      "contactEmail": "cbam@qst.com.tw",
+      "contactPhone": "+886 6 266-1234",
+      "addressZh": "臺南市仁德區上崙里中正路一段 616 號 & 歸仁區中正南路二段 2 號",
+      "addressEn": "No.203, Sec. 1, Chang-Rong Rd., East Dist. / No. 616, Sec.1, Zhong-Zheng Rd., Ren-De Dist., Tainan City, TW",
+      "lat": "22.9847666",
+      "lon": "120.2180223",
+      "regIds": "仁德上崙廠 (717010)、歸仁保安廠 (711015)；註：勝利一街 52/56 號於 2026/02 已關閉",
+      "mpRef": "QST-MP-2025-V2.1",
+      "mmdRef": "2025Q4 (UPDATED 2.1) CBAM Communication Template",
+      "verifier": "TÜV Rheinland (2025 ISO 14064-1 盤查 + 2026 CBAM Pre-verification 問卷對齊)",
+      "reportingStart": "2025-09-01",
+      "reportingEnd": "2025-12-31",
+      "exportEuTonnes": 5182,
+      "totalOutputTonnes": 14738,
+      "massBalanceNote": "依據 2025Q4 Communication Template D_Processes：Fasteners 合格總產量 14,738 t（全數為市場銷售，Consumed internally = 0）；投入盤元與抽線皆為 16,523 t (m_i = 1.121116)，委外表面處理 14,738 t (m_i = 1.000)。",
+      "directEmissionsTotal": 1.192,
+      "electricityMWh": 25445,
+      "gridEF": 0.474,
+      "gridEFSource": "經濟部能源署 2025 台灣電力排碳係數 (0.474 tCO2/MWh, D.4(b))",
+      "dataQuality": "Mostly measurements & national standard factors for e.g. emission factors",
+      "qaMethod": "Four eyes principle",
+      "uncertaintyPct": "± 5.0% 重大性門檻管控中",
+      "retentionYears": "15 年",
+      "primaryCnCode": "73181692",
+      "cnCodes": [
+        {
+          "code": "73181499",
+          "desc": "Self-tapping screws of iron or steel other than stainless",
+          "category": "Iron or steel products"
+        },
+        {
+          "code": "73181542",
+          "desc": "Screws and bolts, of iron or steel other than stainless (≤6mm)",
+          "category": "Iron or steel products"
+        },
+        {
+          "code": "73181548",
+          "desc": "Screws and bolts, of iron or steel other than stainless (>6mm)",
+          "category": "Iron or steel products"
+        },
+        {
+          "code": "73181692",
+          "desc": "Nuts of iron or steel other than stainless, internal diameter ≤12mm",
+          "category": "Iron or steel products"
+        },
+        {
+          "code": "73181699",
+          "desc": "Nuts of iron or steel other than stainless, other",
+          "category": "Iron or steel products"
+        }
+      ],
+      "precursors": [
+        {
+          "id": "qst-pp1-wirerod",
+          "name": "PP1: Steel Wire Rod (鋼鐵盤元 — 中鋼/新日鐵/POSCO)",
+          "cnCode": "7213",
+          "supplier": "CSC / Nippon Steel (JP) / POSCO (KR)",
+          "country": "TW",
+          "route": "All production routes (BF-BOF)",
+          "consumedTonnes": 16523,
+          "seeDirect": 2.112,
+          "secElec": 0.333,
+          "elecEF": 0.586,
+          "seeIndirect": 0.195138,
+          "verifiedStatus": "Measured（中鋼 2025Q3 宣告值 2.112 dir / 0.195 ind）；2026 需各鋼廠第三方查證報告",
+          "isPrecursorBenchmark": true
+        },
+        {
+          "id": "qst-pp2-drawing",
+          "name": "PP2: Wire Drawing (委外抽線與球化退火前處理)",
+          "cnCode": "7217 (前處理)",
+          "supplier": "協力伸線廠 (Taiwan)",
+          "country": "TW",
+          "route": "All production routes",
+          "consumedTonnes": 16523,
+          "seeDirect": 0.009,
+          "secElec": 0.075,
+          "elecEF": 0.474,
+          "seeIndirect": 0.03555,
+          "verifiedStatus": "Measured (E_PurchPrec PP2)",
+          "isPrecursorBenchmark": false
+        },
+        {
+          "id": "qst-pp3-surface",
+          "name": "PP3: Surface Treatment (委外表面處理 — 電鍍塗層/點膠 4 家)",
+          "cnCode": "7318 (委外工序)",
+          "supplier": "4 家主要表面處理協力廠",
+          "country": "TW",
+          "route": "Electroplating & Patching",
+          "consumedTonnes": 14738,
+          "seeDirect": 0.122081,
+          "secElec": 0.097222,
+          "elecEF": 0.474,
+          "seeIndirect": 0.046083228,
+          "verifiedStatus": "Measured (E_PurchPrec PP3 — 依實務計入電鍍與點膠燃氣/用電)",
+          "isPrecursorBenchmark": false
+        }
+      ],
+      "sites": [
+        {
+          "zone": "Plant 1 (仁德上崙廠)",
+          "addr": "717 臺南市仁德區上崙里中正路一段 616 號",
+          "process": "成型、搓牙、高週波/調質熱處理、光學/渦電流/人工分檢、包裝",
+          "status": "主要生產廠區"
+        },
+        {
+          "zone": "Plant 2 (歸仁保安廠)",
+          "addr": "711 臺南市歸仁區武東里中正南路二段 2 號",
+          "process": "扣件製造與測試（含台灣聯信檢測併入申報）",
+          "status": "主要生產廠區"
+        },
+        {
+          "zone": "Closed Site 3 & 4",
+          "addr": "臺南市仁德區新田里勝利一街 52 號 / 56 號",
+          "process": "原舊廠址（2026/02 已正式關閉）",
+          "status": "2026/02 已關閉排除"
+        }
+      ],
+      "processSteps": [
+        {
+          "step": "1. 盤元進料 (PP1)",
+          "mode": "前驅物 (3家鋼廠)",
+          "input": "CSC / Nippon / POSCO (16,523 t)",
+          "output": "熱軋盤元",
+          "energy": "SEE_dir=2.112 / SEE_ind=0.195138",
+          "owner": "採購部",
+          "evidence": "鋼廠 CBAM 宣告與 IQC"
+        },
+        {
+          "step": "2. 伸線加工 (PP2)",
+          "mode": "委外前處理",
+          "input": "16,523 t 盤元",
+          "output": "冷抽線材",
+          "energy": "SEE_dir=0.009 / SEE_ind=0.03555",
+          "owner": "委外組",
+          "evidence": "E_PurchPrec PP2"
+        },
+        {
+          "step": "3. 廠內成型/搓牙/熱處理/分檢",
+          "mode": "廠內 (上崙/歸仁)",
+          "input": "16,523 t 線材",
+          "output": "14,738 t 半成品",
+          "energy": "電力 25,445 MWh (0.474 EF)、DirEm* 1.192 tCO2e",
+          "owner": "生產/廠務部",
+          "evidence": "D_Processes R054/R065、台電帳單"
+        },
+        {
+          "step": "4. 表面處理與點膠 (PP3)",
+          "mode": "委外 (4家協力廠)",
+          "input": "14,738 t 扣件",
+          "output": "電鍍/防鬆成品",
+          "energy": "SEE_dir=0.122081 / SEE_ind=0.046083",
+          "owner": "委外組",
+          "evidence": "E_PurchPrec PP3、協力廠能耗收集表"
+        },
+        {
+          "step": "5. 包裝與輸歐申報",
+          "mode": "廠內",
+          "input": "14,738 t (輸歐約 5,182 t)",
+          "output": "CN 73181499–73181699",
+          "energy": "總 SEE_dir=2.500048 / SEE_ind=1.123067",
+          "owner": "永續/業務部",
+          "evidence": "Summary_Communication & TÜV 問卷"
+        }
+      ],
+      "emissionSources": [
+        {
+          "id": "QST-ES-01",
+          "equip": "廠內直接排放源 (DirEm*)",
+          "type": "Scope 1",
+          "fuel": "燃氣 / 製程燃料",
+          "process": "Fasteners (D_Processes)",
+          "meter": "流量計與採購帳單",
+          "freq": "季度彙整",
+          "valueText": "1.192 tCO2e (0.0000809 tCO2e/t)"
+        },
+        {
+          "id": "QST-ES-02",
+          "equip": "廠內外購電力 (上崙 + 歸仁 + 台灣聯信)",
+          "type": "Scope 2",
+          "fuel": "台電電網電力",
+          "process": "Fasteners",
+          "meter": "台電電表 (0.474 tCO2/MWh)",
+          "freq": "每月對帳",
+          "valueText": "25,445.0 MWh (12,060.93 tCO2e)"
+        }
+      ],
+      "auditDiscrepancies": [
+        {
+          "title": "重點查核一：中鋼/新日鐵/POSCO 多來源前驅物之 2026 第三方查證報告齊備度",
+          "severity": "watch",
+          "detail": "恒耀國際盤元採購涵蓋 3 家鋼廠（中鋼、日本新日鐵、韓國 POSCO），目前溝通模板 PP1 採單一代表值 (2.112)。2026 正式期須按採購噸數進行加權平均，且 3 家鋼廠皆需提供歐盟認可查證機構報告。",
+          "impact": "若特定鋼廠無報告，該比例須改用對應出口國預設值（TW 2.298 / JP / KR）。",
+          "evidenceRef": "TUV_QST C.13、E_PurchPrec PP1"
+        },
+        {
+          "title": "重點查核二：勝利一街 52 / 56 號於 2026/02 關閉之跨年度邊界切割",
+          "severity": "resolved",
+          "detail": "2025 範本包含該舊廠區歷史營運；2026 正式期起應於 MP 與 MMD 明載該兩處於 2026/02 關閉退租，僅保留 1–2 月殘餘用電並自 3 月起剔除系統邊界。",
+          "impact": "確保 2026 實地查核 (Site Visit) 時廠址清單與現況完全相符。",
+          "evidenceRef": "TUV CBAM Verification Questionnaire QST (C.9)"
+        },
+        {
+          "title": "重點查核三：母子公司 (廈門/越南/德國 ESKA) 與台灣聯信邊界控管",
+          "severity": "resolved",
+          "detail": "台灣聯信檢測設備共用保安廠房已併入 QST 盤查；廈門同恒/安恒、越南 Boltun Intl.、德國 ESKA 等 12 家海外據點採獨立法人邊界，不得混淆。",
+          "impact": "符合集團子公司盤查認證邊界分析表規範。",
+          "evidenceRef": "《恒耀國際相關子公司溫室氣體盤查認證邊界與填報狀態分析表》"
+        }
+      ],
+      "readinessChecklist": [
+        {
+          "id": 1,
+          "item": "TÜV CBAM 查證前置問卷 (A–E) 與廠址現況 (2+2關閉) 確認",
+          "owner": "永續組",
+          "done": true,
+          "note": "已完成 TUV CBAM Verification Questionnaire V0_20261124_QST"
+        },
+        {
+          "id": 2,
+          "item": "C_Emissions&Energy 與 D_Processes 排放平衡誤差趨近 0%",
+          "owner": "數據管理員",
+          "done": true,
+          "note": "Summary_Processes 檢核 Rest 僅 0.00058% (12,061 vs 12,060.93)"
+        },
+        {
+          "id": 3,
+          "item": "3 家上游鋼廠 (CSC/Nippon/POSCO) 分來源加權計算與查證報告追蹤",
+          "owner": "採購部",
+          "done": false,
+          "note": "2026 Q1-Q2 須補齊新日鐵與 POSCO 認可查證證明"
+        },
+        {
+          "id": 4,
+          "item": "4 家委外表面處理廠 (PP3) 能耗佐證單據歸檔",
+          "owner": "委外管理組",
+          "done": false,
+          "note": "需與 CPV 傳票與過磅紀錄一一勾稽"
+        },
+        {
+          "id": 5,
+          "item": "建立 2026 鋁製部件 (CN 7616) 若出口歐盟之獨立製程邊界",
+          "owner": "ESG 小組",
+          "done": true,
+          "note": "目前主要出口為 CN 7318 (5,182 t/年)"
+        }
+      ],
+      "evidences": [
+        {
+          "code": "EV-QST-01",
+          "doc": "2025Q4 (UPDATED 2.1) CBAM Communication template for installations",
+          "issuer": "恒耀國際",
+          "scope": "14,738 t 產量 / 25,445 MWh / SEE 2.500048 & 1.123067"
+        },
+        {
+          "code": "EV-QST-02",
+          "doc": "TUV CBAM Verification Questionnaire V0_20261124_QST",
+          "issuer": "TÜV Rheinland / QST",
+          "scope": "5,182 t 輸歐量、2+2關閉廠址、3家鋼廠、4家表面處理"
+        },
+        {
+          "code": "EV-QST-03",
+          "doc": "恒耀國際 2025 溫室氣體盤查報告書 & 產品碳足跡 (ISO 14067)",
+          "issuer": "TÜV / 永續組",
+          "scope": "Verification Contract Signed 2026/10/14"
+        },
+        {
+          "code": "EV-QST-04",
+          "doc": "歐盟法規 (EU) 2026/1740 & 2025/2620 & Guidance 5D",
+          "issuer": "European Commission",
+          "scope": "CN 73181499–73181699 預設值 2.707 & 標竿值"
+        }
+      ]
+    },
+    {
+      "id": "xiamen-tongheng-2026-draft",
+      "groupTag": "集團海外子公司 (2026 增修範本)",
+      "nameZh": "廈門同恒金屬有限公司（2026 增修示範）",
+      "nameEn": "Xiamen Tongheng Metal Co., Ltd. (2026 Draft)",
+      "templateLabel": "2026 套用增修示範（由 2025 範本延伸・高預設值預警）",
+      "year": 2026,
+      "country": "CN",
+      "unlocode": "CN XMN",
+      "naceCode": "25.94 (Manufacture of fasteners)",
+      "operatorName": "集團子公司負責人",
+      "contactPerson": "廈門同恒環安衛 / 碳盤聯絡人",
+      "contactEmail": "esg-xiamen@qst.com.tw",
+      "contactPhone": "+86 592 000-0000",
+      "addressZh": "中國福建省廈門市生產基地廠區",
+      "addressEn": "Tong'an Industrial Area, Xiamen, Fujian, CN",
+      "lat": "24.7235",
+      "lon": "118.1518",
+      "regIds": "中國廈門生產基地（2026 H1 盤查已填報用電大戶）",
+      "mpRef": "QST-XMN-TH-MP-2026-DRAFT",
+      "mmdRef": "2026 H1 集團子公司盤查延伸範本",
+      "verifier": "2026 待規劃第三方 CBAM 查證機構",
+      "reportingStart": "2026-01-01",
+      "reportingEnd": "2026-12-31",
+      "exportEuTonnes": 2000,
+      "totalOutputTonnes": 15488,
+      "massBalanceNote": "依 2026 上半年集團子公司盤查統計：H1 產量 7,744.03 t、用電 14,745.50 MWh、移動柴油 20,760 L（此處以年化 2x 示範 2026 增修套用；尚待補齊固定源燃氣、冷媒及 CPV 傳票索引）。",
+      "directEmissionsTotal": 110.5,
+      "electricityMWh": 29491,
+      "gridEF": 0.5366,
+      "gridEFSource": "中國生態環境部國家電網排放因子參考值 (待確認最新年度公告)",
+      "dataQuality": "Partially available — 尚待補齊熱處理燃氣與 CPV 單據勾稽",
+      "qaMethod": "待導入集團四眼原則與 CPV 傳票索引",
+      "uncertaintyPct": "待評估",
+      "retentionYears": "15 年",
+      "primaryCnCode": "73181595",
+      "cnCodes": [
+        {
+          "code": "73181595",
+          "desc": "Screws and bolts (China EU 2026/1740 DV = 6.375!)",
+          "category": "Iron or steel products"
+        },
+        {
+          "code": "73181692",
+          "desc": "Steel nuts (China EU 2026/1740 DV = 5.045!)",
+          "category": "Iron or steel products"
+        }
+      ],
+      "precursors": [
+        {
+          "id": "cn-wirerod",
+          "name": "中國鋼廠盤元 / 廈門安恒線材",
+          "cnCode": "7213",
+          "supplier": "中國上游鋼廠 / 廈門安恒",
+          "country": "CN",
+          "route": "BF-BOF (待查證)",
+          "consumedTonnes": 17500,
+          "seeDirect": 2.15,
+          "secElec": 0.35,
+          "elecEF": 0.5366,
+          "seeIndirect": 0.18781,
+          "verifiedStatus": "⚠️ 2026 增修重點：急需取得鋼廠 CBAM 查證報告，否則將套用中國懲罰性預設值 6.375！",
+          "isPrecursorBenchmark": true
+        }
+      ],
+      "sites": [
+        {
+          "zone": "廈門同恒廠區",
+          "addr": "廈門市同安生產基地",
+          "process": "扣件成型、熱處理、表面處理（用電大戶）",
+          "status": "2026 增修補證中"
+        }
+      ],
+      "processSteps": [
+        {
+          "step": "1. 盤元進料與安恒線材調撥",
+          "mode": "上游/集團關聯",
+          "input": "17,500 t 盤元",
+          "output": "抽線線材",
+          "energy": "待補齊鋼廠查證報告",
+          "owner": "採購部",
+          "evidence": "ERP 入庫單"
+        },
+        {
+          "step": "2. 成型與熱處理",
+          "mode": "廠內",
+          "input": "線材",
+          "output": "扣件成品 15,488 t",
+          "energy": "年化用電 ~29,491 MWh；待補天然氣/柴油明細",
+          "owner": "廈門廠務",
+          "evidence": "2026 H1 盤查清冊"
+        }
+      ],
+      "emissionSources": [
+        {
+          "id": "XMN-01",
+          "equip": "廠內移動源柴油",
+          "type": "移動源 (注意邊界)",
+          "fuel": "柴油 (H1: 20,760 L)",
+          "process": "廠內物流",
+          "meter": "油單",
+          "freq": "月結",
+          "valueText": "需區分製程用油與非納管運輸"
+        },
+        {
+          "id": "XMN-02",
+          "equip": "廠區用電",
+          "type": "Scope 2",
+          "fuel": "電網電力",
+          "process": "全製程",
+          "meter": "電費帳單",
+          "freq": "月結",
+          "valueText": "H1 14,745.50 MWh"
+        }
+      ],
+      "auditDiscrepancies": [
+        {
+          "title": "高風險預警：中國 CN 7318 歐盟預設值高達 6.375 tCO2e/t（為台灣 2.35 倍）",
+          "severity": "critical",
+          "detail": "依據 (EU) 2026/1740，中國產製 731815 系列螺絲基底預設值為 6.375（加計 2026 +10% 後達 7.013）。若無法完成實測查證，每出口 1,000 噸將多繳逾 40 萬歐元碳稅。",
+          "impact": "極高財務衝擊，建議列為 2026 集團優先輔導查證據點。",
+          "evidenceRef": "EU 2026/1740 Annex I CN Table & 集團子公司盤查狀態表"
+        }
+      ],
+      "readinessChecklist": [
+        {
+          "id": 1,
+          "item": "建立 CPV 傳票與發票佐證索引表",
+          "owner": "廈門財務/環安",
+          "done": false,
+          "note": "2026 H1 盤查待補強事項"
+        },
+        {
+          "id": 2,
+          "item": "盤點熱處理/表面處理之固定源天然氣、柴油與冷媒設備",
+          "owner": "廈門廠務",
+          "done": false,
+          "note": "目前固定源與冷媒尚未填報"
+        },
+        {
+          "id": 3,
+          "item": "聯繫上游鋼廠提供 CBAM 查證資料",
+          "owner": "集團採購",
+          "done": false,
+          "note": "避免套用中國 6.375 預設值"
+        }
+      ],
+      "evidences": [
+        {
+          "code": "EV-XMN-01",
+          "doc": "恒耀國際相關子公司溫室氣體盤查認證邊界與填報狀態分析表 (2026 H1)",
+          "issuer": "集團永續組",
+          "scope": "H1 產量 7,744.03 t / 用電 14,745.50 MWh"
+        },
+        {
+          "code": "EV-XMN-02",
+          "doc": "EU Implementing Regulation (EU) 2026/1740 China Default Values",
+          "issuer": "European Commission",
+          "scope": "CN 731815xx = 6.375 / 731816xx = 5.045"
+        }
+      ]
+    }
+  ]
+}

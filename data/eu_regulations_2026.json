@@ -1,0 +1,250 @@
+{
+  "EU_POLICY_YEAR": {
+    "2026": {
+      "cbamFactor": 0.975,
+      "markup": 0.1,
+      "cscf": 1,
+      "label": "2026 正式啟動年"
+    },
+    "2027": {
+      "cbamFactor": 0.95,
+      "markup": 0.2,
+      "cscf": 1,
+      "label": "2027 第二年"
+    },
+    "2028": {
+      "cbamFactor": 0.9,
+      "markup": 0.3,
+      "cscf": 1,
+      "label": "2028 第三年"
+    }
+  },
+  "EU_BENCHMARKS": {
+    "processFastener": 0.038,
+    "precursorBFBOF": 1.364,
+    "precursorEAF": 0.425,
+    "defaultComposite": 1.364
+  },
+  "EU_DEFAULT_VALUES": {
+    "TW": {
+      "72139110": {
+        "dv": 2.298,
+        "desc": "Hot-rolled wire rod precursor (CN 7213)",
+        "route": "(C)"
+      },
+      "73181499": {
+        "dv": 2.707,
+        "desc": "Self-tapping screws (Carbon/Alloy steel)",
+        "route": "(C)"
+      },
+      "73181542": {
+        "dv": 2.707,
+        "desc": "Screws and bolts, other than stainless (≤6mm)",
+        "route": "(C)"
+      },
+      "73181548": {
+        "dv": 2.707,
+        "desc": "Screws and bolts, other than stainless (>6mm)",
+        "route": "(C)"
+      },
+      "73181588": {
+        "dv": 2.707,
+        "desc": "Hexagon bolts & screws, other than stainless",
+        "route": "(C)"
+      },
+      "73181595": {
+        "dv": 2.707,
+        "desc": "Other screws and bolts with heads, steel",
+        "route": "(C)"
+      },
+      "73181660": {
+        "dv": 2.707,
+        "desc": "Self-locking nuts, steel",
+        "route": "(C)"
+      },
+      "73181690": {
+        "dv": 2.707,
+        "desc": "Nuts of iron or steel (standard series)",
+        "route": "(C)"
+      },
+      "73181692": {
+        "dv": 2.707,
+        "desc": "Nuts of iron or steel, internal diameter ≤12mm",
+        "route": "(C)"
+      },
+      "73181699": {
+        "dv": 2.707,
+        "desc": "Other nuts of iron or steel",
+        "route": "(C)"
+      },
+      "73269098": {
+        "dv": 2.333,
+        "desc": "Other articles of iron or steel",
+        "route": "(C)"
+      },
+      "76161000": {
+        "dv": 1.15,
+        "desc": "Nails, tacks, bolts, nuts, screws of aluminium",
+        "route": "(L)"
+      }
+    },
+    "CN": {
+      "73181499": {
+        "dv": 2.738,
+        "desc": "Self-tapping screws (China DV)",
+        "route": "(C)"
+      },
+      "73181588": {
+        "dv": 6.375,
+        "desc": "Hexagon bolts & screws (China DV)",
+        "route": "(C)"
+      },
+      "73181595": {
+        "dv": 6.375,
+        "desc": "Other screws and bolts (China DV)",
+        "route": "(C)"
+      },
+      "73181692": {
+        "dv": 5.045,
+        "desc": "Steel nuts ≤12mm (China DV)",
+        "route": "(C)"
+      },
+      "73181699": {
+        "dv": 5.045,
+        "desc": "Other steel nuts (China DV)",
+        "route": "(C)"
+      }
+    },
+    "VN": {
+      "73181499": {
+        "dv": 2.35,
+        "desc": "Self-tapping screws (Vietnam DV)",
+        "route": "(C)"
+      },
+      "73181588": {
+        "dv": 2.75,
+        "desc": "Hexagon bolts & screws (Vietnam DV)",
+        "route": "(C)"
+      },
+      "73181595": {
+        "dv": 2.75,
+        "desc": "Other screws and bolts (Vietnam DV)",
+        "route": "(C)"
+      },
+      "73181692": {
+        "dv": 2.96,
+        "desc": "Steel nuts ≤12mm (Vietnam DV)",
+        "route": "(C)"
+      },
+      "73181699": {
+        "dv": 2.96,
+        "desc": "Other steel nuts (Vietnam DV)",
+        "route": "(C)"
+      }
+    }
+  },
+  "ANNEX_II_A5_ITEMS": [
+    {
+      "id": 1,
+      "topic": "監測計畫日期與版本編號 (Date & version number)",
+      "app": "Yes",
+      "ref": "MMD Ch.1.2 / MP_A"
+    },
+    {
+      "id": 2,
+      "topic": "設施與生產地點描述 (Installation & locations)",
+      "app": "Yes",
+      "ref": "MMD Ch.1.1, 1.5 / MP_A"
+    },
+    {
+      "id": 3,
+      "topic": "依 CN Code 與功能單位列出納管貨品",
+      "app": "Yes",
+      "ref": "MMD Ch.1.2, 1.3 / MP_B"
+    },
+    {
+      "id": 4,
+      "topic": "CBAM 生產製程與路徑定義",
+      "app": "Yes",
+      "ref": "MMD Ch.2.1 / MP_C"
+    },
+    {
+      "id": 5,
+      "topic": "非 CBAM 貨品與其產量分攤說明",
+      "app": "If applicable",
+      "ref": "MP_G (排除非製程消耗)"
+    },
+    {
+      "id": 6,
+      "topic": "適用標竿值與製程路徑資訊 (BF-BOF / EAF)",
+      "app": "Yes",
+      "ref": "EU 2025/2620 Col A (0.038+1.364*m_i)"
+    },
+    {
+      "id": 7,
+      "topic": "監測方法與核算方法論",
+      "app": "Yes",
+      "ref": "MMD Ch.3 / MP_H"
+    },
+    {
+      "id": 8,
+      "topic": "計算參數與抽樣計畫 (密度/熱值/合金%)",
+      "app": "Yes",
+      "ref": "MMD Ch.5.1 / MP_E"
+    },
+    {
+      "id": 9,
+      "topic": "排放源與源流清冊 (Source streams)",
+      "app": "Yes",
+      "ref": "MP_D (燃氣/電力/柴油/冷媒)"
+    },
+    {
+      "id": 10,
+      "topic": "排放計算公式與參數來源",
+      "app": "Yes",
+      "ref": "MMD Ch.3.1 / MP_E"
+    },
+    {
+      "id": 11,
+      "topic": "連續量測法說明 (CEMS，若適用)",
+      "app": "N/A",
+      "ref": "採計算為基礎 (Calculation-based)"
+    },
+    {
+      "id": 12,
+      "topic": "PFC 監測規定 (鋁冶煉專用)",
+      "app": "N/A",
+      "ref": "扣件業不適用"
+    },
+    {
+      "id": 13,
+      "topic": "系統邊界與製程流程圖 (System boundaries)",
+      "app": "Yes",
+      "ref": "MMD Ch.2.1 / MP_C"
+    },
+    {
+      "id": 14,
+      "topic": "前驅物投入與供應商查證資訊",
+      "app": "Yes - Critical",
+      "ref": "MMD Ch.3.1-3.4 / MP_F"
+    },
+    {
+      "id": 15,
+      "topic": "零排放係數燃料 (生質燃料，若適用)",
+      "app": "N/A",
+      "ref": "無使用生質燃料"
+    },
+    {
+      "id": 16,
+      "topic": "可量測熱能流向 (Measurable heat)",
+      "app": "If applicable",
+      "ref": "Comm Template D_Processes (0 TJ)"
+    },
+    {
+      "id": 17,
+      "topic": "廠內自發電力或外售電力資訊",
+      "app": "If applicable",
+      "ref": "Comm Template D_Processes (0 MWh)"
+    }
+  ]
+}
